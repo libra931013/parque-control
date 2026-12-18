@@ -35,6 +35,7 @@
     /* Botón Nuevo Reporte */
     .btn-main { width: 100%; background: linear-gradient(to right, #facc15, #f59e0b); color: #020617; font-weight: 900; padding: 16px; border-radius: 16px; border: none; font-size: 15px; box-shadow: 0 10px 15px -3px rgba(245, 158, 11, 0.3); display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; }
     .btn-main:active { transform: scale(0.97); }
+    .btn-main:disabled { opacity: 0.6; cursor: not-allowed; }
 
     /* Filtros Horizontal */
     .filter-bar { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
@@ -51,7 +52,7 @@
     .badge-type.clean { background: rgba(245, 158, 11, 0.2); color: #fde047; }
     .badge-type.defect { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
     .report-desc { font-size: 12px; color: #94a3b8; margin-top: 4px; line-height: 1.4; }
-    .report-img { width: 100%; height: 130px; object-fit: cover; border-radius: 10px; border: 1px solid #334155; cursor: pointer; }
+    .report-img { width: 100%; height: 150px; object-fit: cover; border-radius: 10px; border: 1px solid #334155; cursor: pointer; }
     .report-footer { border-top: 1px solid #334155; padding-top: 8px; display: flex; justify-content: space-between; align-items: center; font-size: 10px; color: #94a3b8; }
     .btn-action { padding: 6px 12px; border-radius: 8px; font-weight: 800; font-size: 11px; border: none; cursor: pointer; }
     .btn-action.pending { background: #facc15; color: #020617; }
@@ -182,12 +183,15 @@
           <input type="file" id="formFoto" accept="image/*" capture="environment" class="form-control" style="font-size: 11px;">
         </div>
 
-        <button type="submit" class="btn-main" style="margin-top: 6px;">REGISTRAR INCIDENCIA</button>
+        <button type="submit" id="btnGuardar" class="btn-main" style="margin-top: 6px;">REGISTRAR INCIDENCIA</button>
       </form>
     </div>
   </div>
 
   <script>
+    // PEGA AQUÍ LA URL DE GOOGLE APPS SCRIPT QUE TERMINA EN /exec
+    var SCRIPT_URL = 'PEGA_AQUI_TU_URL_EXEC';
+
     var reportes = [
       { id: '1', fecha: '10:30', area: 'Piscina de Bolas', tipo: 'defecto', prioridad: 'urgente', usuario: 'Armando Arriaga', descripcion: 'Bola rota en la esquina derecha con borde afilado', estado: 'pendiente', foto: null }
     ];
@@ -312,13 +316,26 @@
       document.getElementById('modalForm').classList.remove('open');
     };
 
+    // Comprimir foto para que suba rápido a Drive
     document.getElementById('formFoto').onchange = function(e) {
       var file = e.target.files[0];
-      if (file) {
-        var reader = new FileReader();
-        reader.onload = function(evt) { fotoBase64 = evt.target.result; };
-        reader.readAsDataURL(file);
-      }
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function(evt) {
+        var img = new Image();
+        img.onload = function() {
+          var canvas = document.createElement('canvas');
+          var maxW = 1024;
+          var scale = Math.min(1, maxW / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          var ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          fotoBase64 = canvas.toDataURL('image/jpeg', 0.75);
+        };
+        img.src = evt.target.result;
+      };
+      reader.readAsDataURL(file);
     };
 
     document.getElementById('formularioIncidencia').onsubmit = function(e) {
@@ -326,31 +343,62 @@
       var desc = document.getElementById('formDescripcion').value;
       if (!desc) return;
 
+      var btn = document.getElementById('btnGuardar');
+      btn.disabled = true;
+      btn.innerText = fotoBase64 ? 'SUBIENDO FOTO A DRIVE...' : 'GUARDANDO...';
+
       var tipos = document.getElementsByName('formTipo');
       var tipoSeleccionado = 'limpieza';
-      for(var i=0; i<tipos.length; i++) {
-        if(tipos[i].checked) tipoSeleccionado = tipos[i].value;
+      for (var i = 0; i < tipos.length; i++) {
+        if (tipos[i].checked) tipoSeleccionado = tipos[i].value;
       }
 
-      var nuevo = {
-        id: Date.now().toString(),
-        fecha: new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}),
-        area: document.getElementById('formArea').value,
-        tipo: tipoSeleccionado,
-        prioridad: document.getElementById('formPrioridad').value,
-        usuario: document.getElementById('userSelect').value,
-        descripcion: desc,
-        estado: 'pendiente',
-        foto: fotoBase64
-      };
+      function finalizarGuardado(urlFoto) {
+        var nuevo = {
+          id: Date.now().toString(),
+          fecha: new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}),
+          area: document.getElementById('formArea').value,
+          tipo: tipoSeleccionado,
+          prioridad: document.getElementById('formPrioridad').value,
+          usuario: document.getElementById('userSelect').value,
+          descripcion: desc,
+          estado: 'pendiente',
+          foto: urlFoto
+        };
 
-      reportes.unshift(nuevo);
-      guardar();
+        reportes.unshift(nuevo);
+        guardar();
 
-      document.getElementById('formDescripcion').value = '';
-      document.getElementById('formFoto').value = '';
-      fotoBase64 = null;
-      document.getElementById('modalForm').classList.remove('open');
+        document.getElementById('formDescripcion').value = '';
+        document.getElementById('formFoto').value = '';
+        fotoBase64 = null;
+        btn.disabled = false;
+        btn.innerText = 'REGISTRAR INCIDENCIA';
+        document.getElementById('modalForm').classList.remove('open');
+      }
+
+      // Si hay foto y URL configurada, subir a Google Drive
+      if (fotoBase64 && SCRIPT_URL.indexOf('https://') === 0) {
+        fetch(SCRIPT_URL, {
+          method: 'POST',
+          body: JSON.stringify({ image: fotoBase64 })
+        })
+        .then(function(res) { return res.json(); })
+        .then(function(data) {
+          if (data.ok) {
+            finalizarGuardado(data.url);
+          } else {
+            alert('Error subiendo a Drive: ' + (data.error || 'desconocido'));
+            finalizarGuardado(fotoBase64);
+          }
+        })
+        .catch(function() {
+          alert('No se pudo conectar con Drive. Se guardará solo en este móvil.');
+          finalizarGuardado(fotoBase64);
+        });
+      } else {
+        finalizarGuardado(fotoBase64);
+      }
     };
 
     render();
