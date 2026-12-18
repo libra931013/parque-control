@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Limón Loco Staff</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background-color: #0f172a; color: #f8fafc; padding-bottom: 90px; user-select: none; }
+    
+    /* Header */
+    header { background: linear-gradient(to right, #f59e0b, #facc15); padding: 14px 16px; color: #020617; position: sticky; top: 0; z-index: 40; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.3); }
+    .header-content { max-width: 440px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+    .brand { display: flex; align-items: center; gap: 8px; }
+    .brand-title { font-weight: 900; font-size: 18px; line-height: 1; }
+    .brand-sub { font-size: 11px; font-weight: 700; opacity: 0.8; margin-top: 2px; }
+    
+    .user-box { display: flex; align-items: center; gap: 4px; }
+    select.user-select { background: rgba(2, 6, 23, 0.2); color: #020617; font-size: 12px; font-weight: 700; padding: 6px 8px; border-radius: 8px; border: 1px solid rgba(2, 6, 23, 0.2); outline: none; max-width: 130px; }
+    .btn-add-user { background: #020617; color: #facc15; border: none; width: 28px; height: 28px; border-radius: 8px; font-weight: 900; font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+
+    /* Main Container */
+    main { max-width: 440px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+
+    /* Grid Métricas */
+    .metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .metric-card { background: #1e293b; padding: 12px 8px; border-radius: 16px; border: 1px solid #334155; text-align: center; }
+    .metric-card.amber { border-color: rgba(245, 158, 11, 0.4); }
+    .metric-card.red { border-color: rgba(239, 68, 68, 0.4); }
+    .metric-label { font-size: 10px; font-weight: 800; color: #94a3b8; text-transform: uppercase; }
+    .metric-value { font-size: 22px; font-weight: 900; margin-top: 2px; }
+    .text-amber { color: #facc15; }
+    .text-red { color: #f87171; }
+
+    /* Botón Nuevo Reporte */
+    .btn-main { width: 100%; background: linear-gradient(to right, #facc15, #f59e0b); color: #020617; font-weight: 900; padding: 16px; border-radius: 16px; border: none; font-size: 15px; box-shadow: 0 10px 15px -3px rgba(245, 158, 11, 0.3); display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; }
+    .btn-main:active { transform: scale(0.97); }
+    .btn-main:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    /* Filtros Horizontal */
+    .filter-bar { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+    .btn-filter { background: #1e293b; color: #cbd5e1; font-size: 12px; font-weight: 700; padding: 8px 14px; border-radius: 12px; border: 1px solid #334155; white-space: nowrap; cursor: pointer; }
+    .btn-filter.active { background: #facc15; color: #020617; border-color: #facc15; }
+
+    /* Lista de Tarjetas */
+    .report-card { background: #1e293b; border-radius: 16px; padding: 14px; border: 1px solid #334155; display: flex; flex-direction: column; gap: 10px; }
+    .report-card.urgent { border-color: rgba(239, 68, 68, 0.6); background: rgba(239, 68, 68, 0.05); }
+    .report-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .area-title { font-size: 13px; font-weight: 900; }
+    .badge-urgent { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 12px; margin-left: 6px; }
+    .badge-type { font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 12px; }
+    .badge-type.clean { background: rgba(245, 158, 11, 0.2); color: #fde047; }
+    .badge-type.defect { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+    .report-desc { font-size: 12px; color: #94a3b8; margin-top: 4px; line-height: 1.4; }
+    .report-img { width: 100%; height: 150px; object-fit: cover; border-radius: 10px; border: 1px solid #334155; cursor: pointer; }
+    .report-footer { border-top: 1px solid #334155; padding-top: 8px; display: flex; justify-content: space-between; align-items: center; font-size: 10px; color: #94a3b8; }
+    .btn-action { padding: 6px 12px; border-radius: 8px; font-weight: 800; font-size: 11px; border: none; cursor: pointer; }
+    .btn-action.pending { background: #facc15; color: #020617; }
+    .btn-action.solved { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
+
+    /* Modal */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.85); backdrop-filter: blur(4px); display: none; z-index: 50; align-items: flex-end; justify-content: center; }
+    .modal-overlay.open { display: flex; }
+    .modal-body { background: #1e293b; width: 100%; max-width: 440px; border-top-left-radius: 24px; border-top-right-radius: 24px; padding: 20px; border: 1px solid #334155; max-height: 90vh; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; padding-bottom: 10px; }
+    .btn-close { width: 32px; height: 32px; border-radius: 50%; background: #334155; color: #cbd5e1; border: none; font-weight: 900; cursor: pointer; }
+    
+    /* Form Inputs */
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-label { font-size: 10px; font-weight: 800; color: #94a3b8; text-transform: uppercase; }
+    .form-control { background: #0f172a; border: 1px solid #334155; color: #f8fafc; padding: 12px; border-radius: 12px; font-size: 13px; outline: none; width: 100%; }
+    .form-control:focus { border-color: #facc15; }
+    .radio-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .radio-btn { background: #0f172a; border: 1px solid #334155; padding: 10px; border-radius: 12px; text-align: center; font-size: 12px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .radio-btn input { accent-color: #facc15; }
+  </style>
+</head>
+<body>
+
+  <!-- Encabezado -->
+  <header>
+    <div class="header-content">
+      <div class="brand">
+        <span style="font-size: 22px;">🍋</span>
+        <div>
+          <div class="brand-title">LIMÓN LOCO</div>
+          <div class="brand-sub">Control de Parque Infantil</div>
+        </div>
+      </div>
+      <div class="user-box">
+        <select id="userSelect" onchange="usuarioActual = this.value" class="user-select"></select>
+        <button type="button" class="btn-add-user" onclick="agregarPersonal()" title="Añadir personal">+</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenido -->
+  <main>
+    <!-- Contadores -->
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-label">Total Hoy</div>
+        <div id="cntTotal" class="metric-value">0</div>
+      </div>
+      <div class="metric-card amber">
+        <div class="metric-label text-amber">Pendientes</div>
+        <div id="cntPendientes" class="metric-
