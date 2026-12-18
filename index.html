@@ -9,7 +9,6 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
     body { background-color: #0f172a; color: #f8fafc; padding-bottom: 24px; }
 
-    /* Solo los controles evitan el resaltado al tocar; el texto sigue siendo seleccionable */
     button, select, .btn-main, .btn-filter, .btn-action, .btn-close, .btn-add-user, header { user-select: none; -webkit-user-select: none; }
 
     /* Header */
@@ -25,6 +24,13 @@
 
     /* Main Container */
     main { max-width: 440px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+
+    /* Barra de estado de sincronización */
+    .sync-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 10px; font-weight: 800; padding: 8px 12px; border-radius: 12px; border: 1px solid #334155; background: #1e293b; color: #94a3b8; }
+    .sync-bar.ok { border-color: rgba(16, 185, 129, 0.4); color: #34d399; }
+    .sync-bar.error { border-color: rgba(239, 68, 68, 0.4); color: #f87171; }
+    .btn-sync { background: #334155; color: #cbd5e1; border: none; padding: 5px 10px; border-radius: 8px; font-size: 10px; font-weight: 800; cursor: pointer; }
+    .btn-sync:disabled { opacity: 0.5; cursor: not-allowed; }
 
     /* Grid Métricas */
     .metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
@@ -49,14 +55,16 @@
     /* Lista de Tarjetas */
     .report-card { background: #1e293b; border-radius: 16px; padding: 14px; border: 1px solid #334155; display: flex; flex-direction: column; gap: 10px; }
     .report-card.urgent { border-color: rgba(239, 68, 68, 0.6); background: rgba(239, 68, 68, 0.05); }
+    .report-card.local { border-style: dashed; border-color: rgba(245, 158, 11, 0.6); }
     .report-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
     .area-title { font-size: 13px; font-weight: 900; }
     .badge-urgent { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 12px; margin-left: 6px; }
+    .badge-local { background: rgba(245, 158, 11, 0.2); color: #fde047; border: 1px solid rgba(245, 158, 11, 0.4); font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 12px; margin-left: 6px; }
     .badge-type { font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 12px; white-space: nowrap; }
     .badge-type.clean { background: rgba(245, 158, 11, 0.2); color: #fde047; }
     .badge-type.defect { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
     .report-desc { font-size: 12px; color: #94a3b8; margin-top: 4px; line-height: 1.4; word-break: break-word; }
-    .report-img { width: 100%; height: 150px; object-fit: cover; border-radius: 10px; border: 1px solid #334155; cursor: pointer; }
+    .report-img { width: 100%; height: 150px; object-fit: cover; border-radius: 10px; border: 1px solid #334155; cursor: pointer; background: #0f172a; }
     .report-footer { border-top: 1px solid #334155; padding-top: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 10px; color: #94a3b8; }
     .btn-action { padding: 6px 12px; border-radius: 8px; font-weight: 800; font-size: 11px; border: none; cursor: pointer; white-space: nowrap; }
     .btn-action.pending { background: #facc15; color: #020617; }
@@ -105,6 +113,12 @@
 
   <!-- Contenido -->
   <main>
+    <!-- Estado de sincronización -->
+    <div id="syncBar" class="sync-bar">
+      <span id="syncTexto">Conectando...</span>
+      <button type="button" id="btnSync" class="btn-sync">ACTUALIZAR</button>
+    </div>
+
     <!-- Contadores -->
     <div class="metrics-grid">
       <div class="metric-card">
@@ -206,46 +220,138 @@
   <script>
     'use strict';
 
-    var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyAf17iaNLUzV3Mdt1FB1vm8XIeKLOy_SO-gi-xf0EnCNLN2L8d0f81GB_smR9QT1mb/exec';
+    /* ============================================================
+       CONFIGURACIÓN — URL /exec de tu Apps Script
+       ============================================================ */
+    var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzC6Nr_kQlGB8-WhCb2iJefXM1IcLs9yEFRmhOVii8lLAc6xq_InWbneCWNcojB7g-5/exec';
+
     var MAX_FOTO_PX = 900;
     var CALIDAD_JPEG = 0.7;
-    var TIMEOUT_SUBIDA_MS = 15000;
+    var TIMEOUT_MS = 20000;
 
-    var reportes = [
-      { id: '1', fechaISO: new Date().toISOString(), hora: '10:30', area: 'Piscina de Bolas', tipo: 'defecto', prioridad: 'urgente', usuario: 'Armando Arriaga', descripcion: 'Bola rota en la esquina derecha con borde afilado', estado: 'pendiente', foto: null }
-    ];
+    var CLAVE_CACHE = 'limon_loco_cache_v2';
+    var CLAVE_PENDIENTES = 'limon_loco_pendientes_v2';
+    var CLAVE_STAFF = 'limon_loco_staff';
+    var CLAVE_USER = 'limon_loco_user';
 
+    /* ---------- Estado ---------- */
+
+    var reportes = [];      // datos confirmados por el servidor
+    var pendientes = [];    // creados aquí pero aún no enviados
     var personal = ['Armando Arriaga', 'Paula', 'Mantenimiento'];
-
-    try {
-      var localData = localStorage.getItem('limon_loco_db');
-      if (localData) { reportes = JSON.parse(localData); }
-      var localStaff = localStorage.getItem('limon_loco_staff');
-      if (localStaff) { personal = JSON.parse(localStaff); }
-    } catch (e) { /* datos corruptos: se usan los valores por defecto */ }
-
-    if (!Array.isArray(personal) || personal.length === 0) { personal = ['Sin asignar']; }
-    if (!Array.isArray(reportes)) { reportes = []; }
-
-    var usuarioActual = localStorage.getItem('limon_loco_user') || personal[0];
-    if (personal.indexOf(usuarioActual) === -1) { usuarioActual = personal[0]; }
-
+    var usuarioActual = '';
     var filtroActual = 'todos';
     var fotoBase64 = null;
     var fotoProcesando = false;
+    var sincronizando = false;
 
-    /* ---------- Persistencia ---------- */
+    /* ---------- Utilidades de almacenamiento ---------- */
 
-    function guardar() {
+    function leerJSON(clave, porDefecto) {
       try {
-        localStorage.setItem('limon_loco_db', JSON.stringify(reportes));
-        localStorage.setItem('limon_loco_staff', JSON.stringify(personal));
-        localStorage.setItem('limon_loco_user', usuarioActual);
+        var raw = localStorage.getItem(clave);
+        if (!raw) { return porDefecto; }
+        var valor = JSON.parse(raw);
+        return valor === null || valor === undefined ? porDefecto : valor;
+      } catch (e) { return porDefecto; }
+    }
+
+    function escribirJSON(clave, valor) {
+      try {
+        localStorage.setItem(clave, JSON.stringify(valor));
         return true;
       } catch (e) {
-        alert('No se pudo guardar en este dispositivo: el almacenamiento está lleno.\n\nMarca como solucionados los reportes antiguos o elimínalos para liberar espacio.');
         return false;
       }
+    }
+
+    /* ---------- API ---------- */
+
+    function api(payload) {
+      return new Promise(function (resolve, reject) {
+        if (!SCRIPT_URL || SCRIPT_URL.indexOf('https://') !== 0) {
+          reject(new Error('SCRIPT_URL no configurada'));
+          return;
+        }
+
+        var controlador = new AbortController();
+        var temporizador = setTimeout(function () { controlador.abort(); }, TIMEOUT_MS);
+
+        fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload),
+          signal: controlador.signal
+        })
+          .then(function (res) { return res.json(); })
+          .then(function (data) {
+            clearTimeout(temporizador);
+            if (!data || data.ok !== true) {
+              reject(new Error((data && data.error) || 'respuesta no válida'));
+              return;
+            }
+            resolve(data);
+          })
+          .catch(function (err) {
+            clearTimeout(temporizador);
+            reject(err);
+          });
+      });
+    }
+
+    /* ---------- Sincronización ---------- */
+
+    function pintarEstadoSync(estado, texto) {
+      var barra = document.getElementById('syncBar');
+      barra.className = 'sync-bar' + (estado === 'ok' ? ' ok' : (estado === 'error' ? ' error' : ''));
+      document.getElementById('syncTexto').textContent = texto;
+    }
+
+    function enviarPendientes() {
+      if (pendientes.length === 0) { return Promise.resolve(); }
+
+      var copia = pendientes.slice();
+      var cadena = Promise.resolve();
+
+      copia.forEach(function (item) {
+        cadena = cadena.then(function () {
+          return api({ action: 'create', report: item })
+            .then(function () {
+              pendientes = pendientes.filter(function (p) { return p.id !== item.id; });
+              escribirJSON(CLAVE_PENDIENTES, pendientes);
+              reportes.unshift(item);
+            })
+            .catch(function () { /* se queda en la cola */ });
+        });
+      });
+
+      return cadena;
+    }
+
+    function sincronizar(silencioso) {
+      if (sincronizando) { return Promise.resolve(); }
+      sincronizando = true;
+
+      var btn = document.getElementById('btnSync');
+      btn.disabled = true;
+      if (!silencioso) { pintarEstadoSync('', 'Sincronizando...'); }
+
+      return enviarPendientes()
+        .then(function () { return api({ action: 'list' }); })
+        .then(function (data) {
+          reportes = Array.isArray(data.reportes) ? data.reportes : [];
+          escribirJSON(CLAVE_CACHE, reportes);
+          pintarEstadoSync('ok', 'Sincronizado · ' + reportes.length + ' reportes');
+          render();
+        })
+        .catch(function () {
+          pintarEstadoSync('error', 'Sin conexión · mostrando datos guardados');
+          render();
+        })
+        .then(function () {
+          sincronizando = false;
+          btn.disabled = false;
+        });
     }
 
     /* ---------- Personal ---------- */
@@ -273,14 +379,19 @@
       }
       personal.push(nombreLimpio);
       usuarioActual = nombreLimpio;
-      guardar();
+      escribirJSON(CLAVE_STAFF, personal);
+      localStorage.setItem(CLAVE_USER, usuarioActual);
       actualizarSelectPersonal();
     }
 
     /* ---------- Render ---------- */
 
+    function todosLosReportes() {
+      return pendientes.concat(reportes);
+    }
+
     function esDeHoy(item) {
-      if (!item.fechaISO) { return true; } // reportes antiguos sin fecha
+      if (!item.fechaISO) { return true; }
       return new Date(item.fechaISO).toDateString() === new Date().toDateString();
     }
 
@@ -288,9 +399,12 @@
       var esUrgente = item.prioridad === 'urgente';
       var esDefecto = item.tipo === 'defecto';
       var estaResuelto = item.estado === 'resuelto';
+      var esLocal = pendientes.some(function (p) { return p.id === item.id; });
 
       var card = document.createElement('div');
-      card.className = 'report-card' + (esUrgente && !estaResuelto ? ' urgent' : '');
+      card.className = 'report-card'
+        + (esUrgente && !estaResuelto ? ' urgent' : '')
+        + (esLocal ? ' local' : '');
 
       var header = document.createElement('div');
       header.className = 'report-header';
@@ -306,6 +420,13 @@
         badgeUrgente.className = 'badge-urgent';
         badgeUrgente.textContent = 'URGENTE';
         left.appendChild(badgeUrgente);
+      }
+
+      if (esLocal) {
+        var badgeLocal = document.createElement('span');
+        badgeLocal.className = 'badge-local';
+        badgeLocal.textContent = 'SIN ENVIAR';
+        left.appendChild(badgeLocal);
       }
 
       var desc = document.createElement('div');
@@ -326,6 +447,7 @@
         img.src = item.foto;
         img.className = 'report-img';
         img.alt = 'Foto de la incidencia';
+        img.loading = 'lazy';
         img.addEventListener('click', function () { abrirFoto(item.foto); });
         card.appendChild(img);
       }
@@ -334,7 +456,7 @@
       footer.className = 'report-footer';
 
       var meta = document.createElement('span');
-      meta.textContent = '👤 ' + item.usuario + ' (' + (item.hora || item.fecha || '') + ')';
+      meta.textContent = '👤 ' + item.usuario + ' (' + (item.hora || '') + ')';
 
       var btn = document.createElement('button');
       btn.type = 'button';
@@ -353,16 +475,18 @@
       var contenedor = document.getElementById('contenedorReportes');
       contenedor.innerHTML = '';
 
-      var lista = reportes.filter(function (r) {
+      var todos = todosLosReportes();
+
+      var lista = todos.filter(function (r) {
         if (filtroActual === 'pendiente') { return r.estado === 'pendiente'; }
         if (filtroActual === 'limpieza') { return r.tipo === 'limpieza'; }
         if (filtroActual === 'defecto') { return r.tipo === 'defecto'; }
         return true;
       });
 
-      document.getElementById('cntTotal').textContent = reportes.filter(esDeHoy).length;
-      document.getElementById('cntPendientes').textContent = reportes.filter(function (r) { return r.estado === 'pendiente'; }).length;
-      document.getElementById('cntUrgentes').textContent = reportes.filter(function (r) { return r.prioridad === 'urgente' && r.estado === 'pendiente'; }).length;
+      document.getElementById('cntTotal').textContent = todos.filter(esDeHoy).length;
+      document.getElementById('cntPendientes').textContent = todos.filter(function (r) { return r.estado === 'pendiente'; }).length;
+      document.getElementById('cntUrgentes').textContent = todos.filter(function (r) { return r.prioridad === 'urgente' && r.estado === 'pendiente'; }).length;
 
       if (lista.length === 0) {
         var vacio = document.createElement('div');
@@ -378,12 +502,26 @@
     }
 
     function toggleEstado(id) {
-      reportes = reportes.map(function (r) {
-        if (r.id === id) { r.estado = (r.estado === 'pendiente' ? 'resuelto' : 'pendiente'); }
-        return r;
-      });
-      guardar();
+      var actual = null;
+      todosLosReportes().forEach(function (r) { if (r.id === id) { actual = r; } });
+      if (!actual) { return; }
+
+      var nuevoEstado = actual.estado === 'pendiente' ? 'resuelto' : 'pendiente';
+
+      // Optimista: se pinta de inmediato
+      actual.estado = nuevoEstado;
       render();
+
+      api({ action: 'update', id: id, estado: nuevoEstado })
+        .then(function () {
+          escribirJSON(CLAVE_CACHE, reportes);
+          pintarEstadoSync('ok', 'Sincronizado · ' + reportes.length + ' reportes');
+        })
+        .catch(function () {
+          actual.estado = actual.estado === 'pendiente' ? 'resuelto' : 'pendiente';
+          render();
+          alert('No se pudo actualizar en el servidor. Revisa tu conexión e inténtalo de nuevo.');
+        });
     }
 
     function filtrar(tipo, btn) {
@@ -400,6 +538,7 @@
       fotoProcesando = false;
       document.getElementById('formFoto').value = '';
       document.getElementById('fotoEstado').textContent = '';
+      actualizarBotonGuardar();
       document.getElementById('modalForm').classList.add('open');
     }
 
@@ -474,37 +613,13 @@
     /* ---------- Envío ---------- */
 
     function subirFoto(base64) {
-      return new Promise(function (resolve) {
-        if (!base64 || SCRIPT_URL.indexOf('https://') !== 0) {
-          resolve(null);
-          return;
-        }
-
-        var controlador = new AbortController();
-        var temporizador = setTimeout(function () { controlador.abort(); }, TIMEOUT_SUBIDA_MS);
-
-        fetch(SCRIPT_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ image: base64 }),
-          signal: controlador.signal
-        })
-          .then(function (res) { return res.json(); })
-          .then(function (data) {
-            clearTimeout(temporizador);
-            if (data && data.ok && data.url) {
-              resolve(data.url);
-            } else {
-              alert('Error subiendo a Drive: ' + ((data && data.error) || 'desconocido') + '\nLa foto se guardará solo en este móvil.');
-              resolve(base64);
-            }
-          })
-          .catch(function () {
-            clearTimeout(temporizador);
-            alert('No se pudo conectar con Drive. La foto se guardará solo en este móvil.');
-            resolve(base64);
-          });
-      });
+      if (!base64) { return Promise.resolve(null); }
+      return api({ action: 'upload', image: base64 })
+        .then(function (data) { return data.url || null; })
+        .catch(function () {
+          alert('No se pudo subir la foto a Drive. El reporte se enviará sin foto.');
+          return null;
+        });
     }
 
     function registrarIncidencia(e) {
@@ -529,33 +644,47 @@
       }
 
       var ahora = new Date();
+      var areaSeleccionada = document.getElementById('formArea').value;
+      var prioridadSeleccionada = document.getElementById('formPrioridad').value;
+      var usuarioSeleccionado = document.getElementById('userSelect').value || usuarioActual;
 
       subirFoto(fotoBase64).then(function (urlFoto) {
         var nuevo = {
           id: String(ahora.getTime()) + '-' + Math.random().toString(36).slice(2, 7),
           fechaISO: ahora.toISOString(),
           hora: ahora.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-          area: document.getElementById('formArea').value,
+          area: areaSeleccionada,
           tipo: tipoSeleccionado,
-          prioridad: document.getElementById('formPrioridad').value,
-          usuario: document.getElementById('userSelect').value || usuarioActual,
+          prioridad: prioridadSeleccionada,
+          usuario: usuarioSeleccionado,
           descripcion: desc,
           estado: 'pendiente',
           foto: urlFoto
         };
 
-        reportes.unshift(nuevo);
-        guardar();
-
-        document.getElementById('formDescripcion').value = '';
-        document.getElementById('formFoto').value = '';
-        document.getElementById('fotoEstado').textContent = '';
-        fotoBase64 = null;
-        fotoProcesando = false;
-        btn.disabled = false;
-        btn.textContent = 'REGISTRAR INCIDENCIA';
-        cerrarModalForm();
-        render();
+        return api({ action: 'create', report: nuevo })
+          .then(function () {
+            reportes.unshift(nuevo);
+            escribirJSON(CLAVE_CACHE, reportes);
+            pintarEstadoSync('ok', 'Sincronizado · ' + reportes.length + ' reportes');
+          })
+          .catch(function () {
+            pendientes.push(nuevo);
+            escribirJSON(CLAVE_PENDIENTES, pendientes);
+            pintarEstadoSync('error', 'Sin conexión · 1 reporte sin enviar');
+            alert('No se pudo enviar al servidor. El reporte quedó guardado en este dispositivo y se enviará automáticamente cuando vuelva la conexión.');
+          })
+          .then(function () {
+            document.getElementById('formDescripcion').value = '';
+            document.getElementById('formFoto').value = '';
+            document.getElementById('fotoEstado').textContent = '';
+            fotoBase64 = null;
+            fotoProcesando = false;
+            btn.disabled = false;
+            btn.textContent = 'REGISTRAR INCIDENCIA';
+            cerrarModalForm();
+            render();
+          });
       });
     }
 
@@ -564,11 +693,12 @@
     document.getElementById('btnAbrirModal').addEventListener('click', abrirModalForm);
     document.getElementById('btnCerrarModal').addEventListener('click', cerrarModalForm);
     document.getElementById('btnAddUser').addEventListener('click', agregarPersonal);
+    document.getElementById('btnSync').addEventListener('click', function () { sincronizar(false); });
     document.getElementById('formularioIncidencia').addEventListener('submit', registrarIncidencia);
 
     document.getElementById('userSelect').addEventListener('change', function (e) {
       usuarioActual = e.target.value;
-      localStorage.setItem('limon_loco_user', usuarioActual);
+      localStorage.setItem(CLAVE_USER, usuarioActual);
     });
 
     document.getElementById('formFoto').addEventListener('change', function (e) {
@@ -598,10 +728,35 @@
       }
     });
 
+    // Al volver a la app, refresca desde el servidor
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) { sincronizar(true); }
+    });
+
+    window.addEventListener('online', function () { sincronizar(true); });
+
     /* ---------- Init ---------- */
 
-    actualizarSelectPersonal();
-    render();
+    (function init() {
+      personal = leerJSON(CLAVE_STAFF, personal);
+      if (!Array.isArray(personal) || personal.length === 0) { personal = ['Sin asignar']; }
+
+      usuarioActual = localStorage.getItem(CLAVE_USER) || personal[0];
+      if (personal.indexOf(usuarioActual) === -1) { usuarioActual = personal[0]; }
+
+      pendientes = leerJSON(CLAVE_PENDIENTES, []);
+      if (!Array.isArray(pendientes)) { pendientes = []; }
+
+      // Pintado inmediato con la caché local
+      reportes = leerJSON(CLAVE_CACHE, []);
+      if (!Array.isArray(reportes)) { reportes = []; }
+
+      actualizarSelectPersonal();
+      render();
+
+      // Luego se sincroniza con el servidor
+      sincronizar(true);
+    })();
   </script>
 </body>
 </html>
