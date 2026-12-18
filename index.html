@@ -70,6 +70,11 @@
     .btn-action.pending { background: #facc15; color: #020617; }
     .btn-action.solved { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
 
+    /* Bloque de resolución */
+    .resolution-box { background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 3px; }
+    .resolution-title { font-size: 10px; font-weight: 800; color: #34d399; }
+    .resolution-text { font-size: 11px; color: #cbd5e1; line-height: 1.4; word-break: break-word; }
+
     /* Modal */
     .modal-overlay { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.85); backdrop-filter: blur(4px); display: none; z-index: 50; align-items: flex-end; justify-content: center; }
     .modal-overlay.open { display: flex; }
@@ -89,7 +94,8 @@
     .radio-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .radio-btn { background: #0f172a; border: 1px solid #334155; padding: 10px; border-radius: 12px; text-align: center; font-size: 12px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
     .radio-btn input { accent-color: #facc15; }
-    .hint { font-size: 10px; color: #64748b; font-weight: 700; }
+    .hint { font-size: 10px; color: #64748b; font-weight: 700; line-height: 1.4; }
+    .resolver-resumen { background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 10px 12px; font-size: 12px; color: #cbd5e1; line-height: 1.4; word-break: break-word; }
   </style>
 </head>
 <body>
@@ -212,6 +218,27 @@
     </div>
   </div>
 
+  <!-- Modal Resolver -->
+  <div id="modalResolver" class="modal-overlay">
+    <div class="modal-body">
+      <div class="modal-header">
+        <h3 style="font-size: 15px; font-weight: 800;">Marcar como solucionado</h3>
+        <button type="button" id="btnCerrarResolver" class="btn-close" aria-label="Cerrar">✕</button>
+      </div>
+
+      <div id="resolverResumen" class="resolver-resumen"></div>
+
+      <div class="form-group">
+        <label class="form-label" for="resolverComentario">Comentario de resolución *</label>
+        <textarea id="resolverComentario" rows="3" class="form-control" placeholder="¿Qué se hizo para resolverlo?" required></textarea>
+      </div>
+
+      <div id="resolverQuien" class="hint"></div>
+
+      <button type="button" id="btnConfirmarResolver" class="btn-main">CONFIRMAR SOLUCIÓN</button>
+    </div>
+  </div>
+
   <!-- Visor de foto -->
   <div id="modalFoto" class="modal-overlay">
     <img id="modalFotoImg" alt="Foto de la incidencia">
@@ -236,16 +263,17 @@
 
     /* ---------- Estado ---------- */
 
-    var reportes = [];      // datos confirmados por el servidor
-    var pendientes = [];    // creados aquí pero aún no enviados
+    var reportes = [];
+    var pendientes = [];
     var personal = ['Armando Arriaga', 'Paula', 'Mantenimiento'];
     var usuarioActual = '';
     var filtroActual = 'todos';
     var fotoBase64 = null;
     var fotoProcesando = false;
     var sincronizando = false;
+    var idResolviendo = null;
 
-    /* ---------- Utilidades de almacenamiento ---------- */
+    /* ---------- Utilidades ---------- */
 
     function leerJSON(clave, porDefecto) {
       try {
@@ -260,9 +288,28 @@
       try {
         localStorage.setItem(clave, JSON.stringify(valor));
         return true;
-      } catch (e) {
-        return false;
-      }
+      } catch (e) { return false; }
+    }
+
+    function formatearFecha(iso) {
+      if (!iso) { return ''; }
+      var d = new Date(iso);
+      if (isNaN(d.getTime())) { return String(iso); }
+      var dd = ('0' + d.getDate()).slice(-2);
+      var mm = ('0' + (d.getMonth() + 1)).slice(-2);
+      var hh = ('0' + d.getHours()).slice(-2);
+      var mi = ('0' + d.getMinutes()).slice(-2);
+      return dd + '/' + mm + '/' + d.getFullYear() + ' ' + hh + ':' + mi;
+    }
+
+    function usuarioSeleccionado() {
+      return document.getElementById('userSelect').value || usuarioActual;
+    }
+
+    function buscarReporte(id) {
+      var encontrado = null;
+      todosLosReportes().forEach(function (r) { if (r.id === id) { encontrado = r; } });
+      return encontrado;
     }
 
     /* ---------- API ---------- */
@@ -344,8 +391,8 @@
           pintarEstadoSync('ok', 'Sincronizado · ' + reportes.length + ' reportes');
           render();
         })
-        .catch(function () {
-          pintarEstadoSync('error', 'Sin conexión · mostrando datos guardados');
+        .catch(function (err) {
+          pintarEstadoSync('error', 'Error: ' + (err && err.message ? err.message : 'sin conexión'));
           render();
         })
         .then(function () {
@@ -452,6 +499,28 @@
         card.appendChild(img);
       }
 
+      // Bloque de resolución
+      if (estaResuelto) {
+        var caja = document.createElement('div');
+        caja.className = 'resolution-box';
+
+        var titulo = document.createElement('div');
+        titulo.className = 'resolution-title';
+        var quien = item.resueltoPor || 'Sin registrar';
+        var cuando = formatearFecha(item.fechaResolucion);
+        titulo.textContent = '✓ Resuelto por ' + quien + (cuando ? ' · ' + cuando : '');
+        caja.appendChild(titulo);
+
+        if (item.comentarioResolucion) {
+          var texto = document.createElement('div');
+          texto.className = 'resolution-text';
+          texto.textContent = item.comentarioResolucion;
+          caja.appendChild(texto);
+        }
+
+        card.appendChild(caja);
+      }
+
       var footer = document.createElement('div');
       footer.className = 'report-footer';
 
@@ -461,8 +530,8 @@
       var btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'btn-action ' + (estaResuelto ? 'solved' : 'pending');
-      btn.textContent = estaResuelto ? '✓ Solucionado' : 'Marcar Solucionado';
-      btn.addEventListener('click', function () { toggleEstado(item.id); });
+      btn.textContent = estaResuelto ? '↩ Reabrir' : 'Marcar Solucionado';
+      btn.addEventListener('click', function () { accionEstado(item.id); });
 
       footer.appendChild(meta);
       footer.appendChild(btn);
@@ -501,26 +570,110 @@
       });
     }
 
-    function toggleEstado(id) {
-      var actual = null;
-      todosLosReportes().forEach(function (r) { if (r.id === id) { actual = r; } });
-      if (!actual) { return; }
+    /* ---------- Resolver / Reabrir ---------- */
 
-      var nuevoEstado = actual.estado === 'pendiente' ? 'resuelto' : 'pendiente';
+    function accionEstado(id) {
+      var item = buscarReporte(id);
+      if (!item) { return; }
 
-      // Optimista: se pinta de inmediato
-      actual.estado = nuevoEstado;
-      render();
+      if (item.estado === 'resuelto') {
+        reabrirReporte(id);
+      } else {
+        abrirResolver(id);
+      }
+    }
 
-      api({ action: 'update', id: id, estado: nuevoEstado })
-        .then(function () {
+    function abrirResolver(id) {
+      var item = buscarReporte(id);
+      if (!item) { return; }
+
+      idResolviendo = id;
+
+      document.getElementById('resolverResumen').textContent =
+        item.area + ' — ' + item.descripcion;
+
+      document.getElementById('resolverComentario').value = '';
+
+      document.getElementById('resolverQuien').textContent =
+        'Se registrará como resuelto por ' + usuarioSeleccionado() +
+        ' el ' + formatearFecha(new Date().toISOString()) + '.';
+
+      document.getElementById('modalResolver').classList.add('open');
+      setTimeout(function () { document.getElementById('resolverComentario').focus(); }, 100);
+    }
+
+    function cerrarResolver() {
+      document.getElementById('modalResolver').classList.remove('open');
+      idResolviendo = null;
+    }
+
+    function confirmarResolucion() {
+      var id = idResolviendo;
+      if (!id) { return; }
+
+      var comentario = document.getElementById('resolverComentario').value.trim();
+      if (!comentario) {
+        alert('Escribe un comentario indicando cómo se resolvió.');
+        return;
+      }
+
+      var item = buscarReporte(id);
+      if (!item) { return; }
+
+      var quien = usuarioSeleccionado();
+      var btn = document.getElementById('btnConfirmarResolver');
+      btn.disabled = true;
+      btn.textContent = 'GUARDANDO...';
+
+      api({
+        action: 'update',
+        id: id,
+        estado: 'resuelto',
+        resueltoPor: quien,
+        comentario: comentario
+      })
+        .then(function (data) {
+          item.estado = 'resuelto';
+          item.resueltoPor = quien;
+          item.fechaResolucion = (data && data.fechaResolucion) || new Date().toISOString();
+          item.comentarioResolucion = comentario;
+
           escribirJSON(CLAVE_CACHE, reportes);
+          escribirJSON(CLAVE_PENDIENTES, pendientes);
           pintarEstadoSync('ok', 'Sincronizado · ' + reportes.length + ' reportes');
-        })
-        .catch(function () {
-          actual.estado = actual.estado === 'pendiente' ? 'resuelto' : 'pendiente';
+
+          btn.disabled = false;
+          btn.textContent = 'CONFIRMAR SOLUCIÓN';
+          cerrarResolver();
           render();
-          alert('No se pudo actualizar en el servidor. Revisa tu conexión e inténtalo de nuevo.');
+        })
+        .catch(function (err) {
+          btn.disabled = false;
+          btn.textContent = 'CONFIRMAR SOLUCIÓN';
+          alert('No se pudo guardar la resolución: ' + (err && err.message ? err.message : 'sin conexión'));
+        });
+    }
+
+    function reabrirReporte(id) {
+      if (!confirm('¿Reabrir este reporte como pendiente?\n\nSe borrará el comentario de resolución y el registro de quién lo cerró.')) {
+        return;
+      }
+
+      var item = buscarReporte(id);
+      if (!item) { return; }
+
+      api({ action: 'update', id: id, estado: 'pendiente', resueltoPor: '', comentario: '' })
+        .then(function () {
+          item.estado = 'pendiente';
+          item.resueltoPor = '';
+          item.fechaResolucion = null;
+          item.comentarioResolucion = '';
+          escribirJSON(CLAVE_CACHE, reportes);
+          escribirJSON(CLAVE_PENDIENTES, pendientes);
+          render();
+        })
+        .catch(function (err) {
+          alert('No se pudo reabrir: ' + (err && err.message ? err.message : 'sin conexión'));
         });
     }
 
@@ -646,7 +799,7 @@
       var ahora = new Date();
       var areaSeleccionada = document.getElementById('formArea').value;
       var prioridadSeleccionada = document.getElementById('formPrioridad').value;
-      var usuarioSeleccionado = document.getElementById('userSelect').value || usuarioActual;
+      var usuario = usuarioSeleccionado();
 
       subirFoto(fotoBase64).then(function (urlFoto) {
         var nuevo = {
@@ -656,10 +809,13 @@
           area: areaSeleccionada,
           tipo: tipoSeleccionado,
           prioridad: prioridadSeleccionada,
-          usuario: usuarioSeleccionado,
+          usuario: usuario,
           descripcion: desc,
           estado: 'pendiente',
-          foto: urlFoto
+          foto: urlFoto,
+          resueltoPor: '',
+          fechaResolucion: null,
+          comentarioResolucion: ''
         };
 
         return api({ action: 'create', report: nuevo })
@@ -696,6 +852,9 @@
     document.getElementById('btnSync').addEventListener('click', function () { sincronizar(false); });
     document.getElementById('formularioIncidencia').addEventListener('submit', registrarIncidencia);
 
+    document.getElementById('btnCerrarResolver').addEventListener('click', cerrarResolver);
+    document.getElementById('btnConfirmarResolver').addEventListener('click', confirmarResolucion);
+
     document.getElementById('userSelect').addEventListener('change', function (e) {
       usuarioActual = e.target.value;
       localStorage.setItem(CLAVE_USER, usuarioActual);
@@ -721,14 +880,18 @@
       if (e.target === this) { cerrarModalForm(); }
     });
 
+    document.getElementById('modalResolver').addEventListener('click', function (e) {
+      if (e.target === this) { cerrarResolver(); }
+    });
+
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') {
         cerrarModalForm();
+        cerrarResolver();
         cerrarFoto();
       }
     });
 
-    // Al volver a la app, refresca desde el servidor
     document.addEventListener('visibilitychange', function () {
       if (!document.hidden) { sincronizar(true); }
     });
@@ -747,17 +910,14 @@
       pendientes = leerJSON(CLAVE_PENDIENTES, []);
       if (!Array.isArray(pendientes)) { pendientes = []; }
 
-      // Pintado inmediato con la caché local
       reportes = leerJSON(CLAVE_CACHE, []);
       if (!Array.isArray(reportes)) { reportes = []; }
 
       actualizarSelectPersonal();
       render();
 
-      // Luego se sincroniza con el servidor
       sincronizar(true);
     })();
   </script>
 </body>
 </html>
-
