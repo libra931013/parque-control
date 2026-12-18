@@ -2,19 +2,23 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f59e0b">
   <title>Limón Loco Staff</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background-color: #0f172a; color: #f8fafc; padding-bottom: 90px; user-select: none; }
-    
+    body { background-color: #0f172a; color: #f8fafc; padding-bottom: 24px; }
+
+    /* Solo los controles evitan el resaltado al tocar; el texto sigue siendo seleccionable */
+    button, select, .btn-main, .btn-filter, .btn-action, .btn-close, .btn-add-user, header { user-select: none; -webkit-user-select: none; }
+
     /* Header */
     header { background: linear-gradient(to right, #f59e0b, #facc15); padding: 14px 16px; color: #020617; position: sticky; top: 0; z-index: 40; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.3); }
     .header-content { max-width: 440px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
     .brand { display: flex; align-items: center; gap: 8px; }
     .brand-title { font-weight: 900; font-size: 18px; line-height: 1; }
     .brand-sub { font-size: 11px; font-weight: 700; opacity: 0.8; margin-top: 2px; }
-    
+
     .user-box { display: flex; align-items: center; gap: 4px; }
     select.user-select { background: rgba(2, 6, 23, 0.2); color: #020617; font-size: 12px; font-weight: 700; padding: 6px 8px; border-radius: 8px; border: 1px solid rgba(2, 6, 23, 0.2); outline: none; max-width: 130px; }
     .btn-add-user { background: #020617; color: #facc15; border: none; width: 28px; height: 28px; border-radius: 8px; font-weight: 900; font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
@@ -48,13 +52,13 @@
     .report-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
     .area-title { font-size: 13px; font-weight: 900; }
     .badge-urgent { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 12px; margin-left: 6px; }
-    .badge-type { font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 12px; }
+    .badge-type { font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 12px; white-space: nowrap; }
     .badge-type.clean { background: rgba(245, 158, 11, 0.2); color: #fde047; }
     .badge-type.defect { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
-    .report-desc { font-size: 12px; color: #94a3b8; margin-top: 4px; line-height: 1.4; }
+    .report-desc { font-size: 12px; color: #94a3b8; margin-top: 4px; line-height: 1.4; word-break: break-word; }
     .report-img { width: 100%; height: 150px; object-fit: cover; border-radius: 10px; border: 1px solid #334155; cursor: pointer; }
-    .report-footer { border-top: 1px solid #334155; padding-top: 8px; display: flex; justify-content: space-between; align-items: center; font-size: 10px; color: #94a3b8; }
-    .btn-action { padding: 6px 12px; border-radius: 8px; font-weight: 800; font-size: 11px; border: none; cursor: pointer; }
+    .report-footer { border-top: 1px solid #334155; padding-top: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 10px; color: #94a3b8; }
+    .btn-action { padding: 6px 12px; border-radius: 8px; font-weight: 800; font-size: 11px; border: none; cursor: pointer; white-space: nowrap; }
     .btn-action.pending { background: #facc15; color: #020617; }
     .btn-action.solved { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
 
@@ -64,7 +68,11 @@
     .modal-body { background: #1e293b; width: 100%; max-width: 440px; border-top-left-radius: 24px; border-top-right-radius: 24px; padding: 20px; border: 1px solid #334155; max-height: 90vh; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
     .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; padding-bottom: 10px; }
     .btn-close { width: 32px; height: 32px; border-radius: 50%; background: #334155; color: #cbd5e1; border: none; font-weight: 900; cursor: pointer; }
-    
+
+    /* Visor de foto */
+    #modalFoto { align-items: center; padding: 16px; }
+    #modalFoto img { max-width: 100%; max-height: 85vh; border-radius: 12px; border: 1px solid #334155; }
+
     /* Form Inputs */
     .form-group { display: flex; flex-direction: column; gap: 6px; }
     .form-label { font-size: 10px; font-weight: 800; color: #94a3b8; text-transform: uppercase; }
@@ -73,6 +81,7 @@
     .radio-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .radio-btn { background: #0f172a; border: 1px solid #334155; padding: 10px; border-radius: 12px; text-align: center; font-size: 12px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
     .radio-btn input { accent-color: #facc15; }
+    .hint { font-size: 10px; color: #64748b; font-weight: 700; }
   </style>
 </head>
 <body>
@@ -88,8 +97,8 @@
         </div>
       </div>
       <div class="user-box">
-        <select id="userSelect" onchange="usuarioActual = this.value" class="user-select"></select>
-        <button type="button" class="btn-add-user" onclick="agregarPersonal()" title="Añadir personal">+</button>
+        <select id="userSelect" class="user-select" aria-label="Usuario actual"></select>
+        <button type="button" class="btn-add-user" id="btnAddUser" title="Añadir personal" aria-label="Añadir personal">+</button>
       </div>
     </div>
   </header>
@@ -104,4 +113,496 @@
       </div>
       <div class="metric-card amber">
         <div class="metric-label text-amber">Pendientes</div>
-        <div id="cntPendientes" class="metric-
+        <div id="cntPendientes" class="metric-value text-amber">0</div>
+      </div>
+      <div class="metric-card red">
+        <div class="metric-label text-red">Urgentes</div>
+        <div id="cntUrgentes" class="metric-value text-red">0</div>
+      </div>
+    </div>
+
+    <!-- Botón Nuevo Reporte -->
+    <button type="button" id="btnAbrirModal" class="btn-main">
+      <span style="font-size: 18px;">➕</span>
+      <span>NUEVO REPORTE CON FOTO</span>
+    </button>
+
+    <!-- Filtros -->
+    <div class="filter-bar">
+      <button type="button" class="btn-filter active" data-filtro="todos">Todos</button>
+      <button type="button" class="btn-filter" data-filtro="pendiente">Pendientes</button>
+      <button type="button" class="btn-filter" data-filtro="limpieza">🧹 Suciedad</button>
+      <button type="button" class="btn-filter" data-filtro="defecto">🛠️ Defectos</button>
+    </div>
+
+    <!-- Listado -->
+    <div id="contenedorReportes" style="display: flex; flex-direction: column; gap: 10px;"></div>
+  </main>
+
+  <!-- Modal Formulario -->
+  <div id="modalForm" class="modal-overlay">
+    <div class="modal-body">
+      <div class="modal-header">
+        <h3 style="font-size: 15px; font-weight: 800;">Nuevo Reporte de Incidencia</h3>
+        <button type="button" id="btnCerrarModal" class="btn-close" aria-label="Cerrar">✕</button>
+      </div>
+
+      <form id="formularioIncidencia" style="display: flex; flex-direction: column; gap: 12px;">
+        <div class="form-group">
+          <label class="form-label" for="formArea">Área del Parque</label>
+          <select id="formArea" class="form-control">
+            <option value="Piscina de Bolas">🔴 Piscina de Bolas</option>
+            <option value="Toboganes &amp; Túneles">🛝 Toboganes &amp; Túneles</option>
+            <option value="Camas Elásticas">🤸 Camas Elásticas</option>
+            <option value="Zona VR / Simuladores">🥽 Zona VR / Simuladores</option>
+            <option value="Zona Baby (0-3 años)">🧸 Zona Baby (0-3 años)</option>
+            <option value="Cafetería &amp; Mesas">☕ Cafetería &amp; Mesas</option>
+            <option value="Aseos / Baños">🚻 Aseos / Baños</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <span class="form-label">Tipo de Incidencia</span>
+          <div class="radio-grid">
+            <label class="radio-btn">
+              <input type="radio" name="formTipo" value="limpieza" checked> 🧹 Suciedad
+            </label>
+            <label class="radio-btn">
+              <input type="radio" name="formTipo" value="defecto"> 🛠️ Defecto
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="formPrioridad">Prioridad</label>
+          <select id="formPrioridad" class="form-control">
+            <option value="baja">🟢 Baja</option>
+            <option value="media" selected>🟡 Media</option>
+            <option value="urgente">🔴 Urgente</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="formDescripcion">Observaciones / Detalles</label>
+          <textarea id="formDescripcion" rows="3" class="form-control" placeholder="Escribe aquí los detalles..." required></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="formFoto">Tomar Foto con Cámara</label>
+          <input type="file" id="formFoto" accept="image/*" capture="environment" class="form-control" style="font-size: 11px;">
+          <span id="fotoEstado" class="hint"></span>
+        </div>
+
+        <button type="submit" id="btnGuardar" class="btn-main" style="margin-top: 6px;">REGISTRAR INCIDENCIA</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Visor de foto -->
+  <div id="modalFoto" class="modal-overlay">
+    <img id="modalFotoImg" alt="Foto de la incidencia">
+  </div>
+
+  <script>
+    'use strict';
+
+    var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyAf17iaNLUzV3Mdt1FB1vm8XIeKLOy_SO-gi-xf0EnCNLN2L8d0f81GB_smR9QT1mb/exec';
+    var MAX_FOTO_PX = 900;
+    var CALIDAD_JPEG = 0.7;
+    var TIMEOUT_SUBIDA_MS = 15000;
+
+    var reportes = [
+      { id: '1', fechaISO: new Date().toISOString(), hora: '10:30', area: 'Piscina de Bolas', tipo: 'defecto', prioridad: 'urgente', usuario: 'Armando Arriaga', descripcion: 'Bola rota en la esquina derecha con borde afilado', estado: 'pendiente', foto: null }
+    ];
+
+    var personal = ['Armando Arriaga', 'Paula', 'Mantenimiento'];
+
+    try {
+      var localData = localStorage.getItem('limon_loco_db');
+      if (localData) { reportes = JSON.parse(localData); }
+      var localStaff = localStorage.getItem('limon_loco_staff');
+      if (localStaff) { personal = JSON.parse(localStaff); }
+    } catch (e) { /* datos corruptos: se usan los valores por defecto */ }
+
+    if (!Array.isArray(personal) || personal.length === 0) { personal = ['Sin asignar']; }
+    if (!Array.isArray(reportes)) { reportes = []; }
+
+    var usuarioActual = localStorage.getItem('limon_loco_user') || personal[0];
+    if (personal.indexOf(usuarioActual) === -1) { usuarioActual = personal[0]; }
+
+    var filtroActual = 'todos';
+    var fotoBase64 = null;
+    var fotoProcesando = false;
+
+    /* ---------- Persistencia ---------- */
+
+    function guardar() {
+      try {
+        localStorage.setItem('limon_loco_db', JSON.stringify(reportes));
+        localStorage.setItem('limon_loco_staff', JSON.stringify(personal));
+        localStorage.setItem('limon_loco_user', usuarioActual);
+        return true;
+      } catch (e) {
+        alert('No se pudo guardar en este dispositivo: el almacenamiento está lleno.\n\nMarca como solucionados los reportes antiguos o elimínalos para liberar espacio.');
+        return false;
+      }
+    }
+
+    /* ---------- Personal ---------- */
+
+    function actualizarSelectPersonal() {
+      var select = document.getElementById('userSelect');
+      select.innerHTML = '';
+      personal.forEach(function (nombre) {
+        var opt = document.createElement('option');
+        opt.value = nombre;
+        opt.textContent = nombre;
+        if (nombre === usuarioActual) { opt.selected = true; }
+        select.appendChild(opt);
+      });
+    }
+
+    function agregarPersonal() {
+      var nuevoNombre = prompt('Introduce el nombre del nuevo empleado:');
+      if (!nuevoNombre) { return; }
+      var nombreLimpio = nuevoNombre.trim();
+      if (nombreLimpio === '') { return; }
+      if (personal.indexOf(nombreLimpio) !== -1) {
+        alert('Este empleado ya existe en la lista.');
+        return;
+      }
+      personal.push(nombreLimpio);
+      usuarioActual = nombreLimpio;
+      guardar();
+      actualizarSelectPersonal();
+    }
+
+    /* ---------- Render ---------- */
+
+    function esDeHoy(item) {
+      if (!item.fechaISO) { return true; } // reportes antiguos sin fecha
+      return new Date(item.fechaISO).toDateString() === new Date().toDateString();
+    }
+
+    function crearCard(item) {
+      var esUrgente = item.prioridad === 'urgente';
+      var esDefecto = item.tipo === 'defecto';
+      var estaResuelto = item.estado === 'resuelto';
+
+      var card = document.createElement('div');
+      card.className = 'report-card' + (esUrgente && !estaResuelto ? ' urgent' : '');
+
+      var header = document.createElement('div');
+      header.className = 'report-header';
+
+      var left = document.createElement('div');
+      var area = document.createElement('span');
+      area.className = 'area-title';
+      area.textContent = item.area;
+      left.appendChild(area);
+
+      if (esUrgente && !estaResuelto) {
+        var badgeUrgente = document.createElement('span');
+        badgeUrgente.className = 'badge-urgent';
+        badgeUrgente.textContent = 'URGENTE';
+        left.appendChild(badgeUrgente);
+      }
+
+      var desc = document.createElement('div');
+      desc.className = 'report-desc';
+      desc.textContent = item.descripcion;
+      left.appendChild(desc);
+
+      var badgeTipo = document.createElement('span');
+      badgeTipo.className = 'badge-type ' + (esDefecto ? 'defect' : 'clean');
+      badgeTipo.textContent = esDefecto ? '🛠️ Defecto' : '🧹 Suciedad';
+
+      header.appendChild(left);
+      header.appendChild(badgeTipo);
+      card.appendChild(header);
+
+      if (item.foto) {
+        var img = document.createElement('img');
+        img.src = item.foto;
+        img.className = 'report-img';
+        img.alt = 'Foto de la incidencia';
+        img.addEventListener('click', function () { abrirFoto(item.foto); });
+        card.appendChild(img);
+      }
+
+      var footer = document.createElement('div');
+      footer.className = 'report-footer';
+
+      var meta = document.createElement('span');
+      meta.textContent = '👤 ' + item.usuario + ' (' + (item.hora || item.fecha || '') + ')';
+
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn-action ' + (estaResuelto ? 'solved' : 'pending');
+      btn.textContent = estaResuelto ? '✓ Solucionado' : 'Marcar Solucionado';
+      btn.addEventListener('click', function () { toggleEstado(item.id); });
+
+      footer.appendChild(meta);
+      footer.appendChild(btn);
+      card.appendChild(footer);
+
+      return card;
+    }
+
+    function render() {
+      var contenedor = document.getElementById('contenedorReportes');
+      contenedor.innerHTML = '';
+
+      var lista = reportes.filter(function (r) {
+        if (filtroActual === 'pendiente') { return r.estado === 'pendiente'; }
+        if (filtroActual === 'limpieza') { return r.tipo === 'limpieza'; }
+        if (filtroActual === 'defecto') { return r.tipo === 'defecto'; }
+        return true;
+      });
+
+      document.getElementById('cntTotal').textContent = reportes.filter(esDeHoy).length;
+      document.getElementById('cntPendientes').textContent = reportes.filter(function (r) { return r.estado === 'pendiente'; }).length;
+      document.getElementById('cntUrgentes').textContent = reportes.filter(function (r) { return r.prioridad === 'urgente' && r.estado === 'pendiente'; }).length;
+
+      if (lista.length === 0) {
+        var vacio = document.createElement('div');
+        vacio.style.cssText = 'text-align:center; padding: 20px; color: #64748b; font-size: 12px; font-weight: 700;';
+        vacio.textContent = 'No hay incidencias en esta lista.';
+        contenedor.appendChild(vacio);
+        return;
+      }
+
+      lista.forEach(function (item) {
+        contenedor.appendChild(crearCard(item));
+      });
+    }
+
+    function toggleEstado(id) {
+      reportes = reportes.map(function (r) {
+        if (r.id === id) { r.estado = (r.estado === 'pendiente' ? 'resuelto' : 'pendiente'); }
+        return r;
+      });
+      guardar();
+      render();
+    }
+
+    function filtrar(tipo, btn) {
+      filtroActual = tipo;
+      document.querySelectorAll('.btn-filter').forEach(function (b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      render();
+    }
+
+    /* ---------- Modales ---------- */
+
+    function abrirModalForm() {
+      fotoBase64 = null;
+      fotoProcesando = false;
+      document.getElementById('formFoto').value = '';
+      document.getElementById('fotoEstado').textContent = '';
+      document.getElementById('modalForm').classList.add('open');
+    }
+
+    function cerrarModalForm() {
+      document.getElementById('modalForm').classList.remove('open');
+    }
+
+    function abrirFoto(src) {
+      document.getElementById('modalFotoImg').src = src;
+      document.getElementById('modalFoto').classList.add('open');
+    }
+
+    function cerrarFoto() {
+      document.getElementById('modalFoto').classList.remove('open');
+      document.getElementById('modalFotoImg').src = '';
+    }
+
+    /* ---------- Foto ---------- */
+
+    function actualizarBotonGuardar() {
+      var btn = document.getElementById('btnGuardar');
+      if (fotoProcesando) {
+        btn.disabled = true;
+        btn.textContent = 'PROCESANDO FOTO...';
+      } else {
+        btn.disabled = false;
+        btn.textContent = 'REGISTRAR INCIDENCIA';
+      }
+    }
+
+    function procesarFoto(file) {
+      fotoBase64 = null;
+      fotoProcesando = true;
+      actualizarBotonGuardar();
+      document.getElementById('fotoEstado').textContent = 'Procesando foto...';
+
+      var reader = new FileReader();
+
+      reader.onerror = function () {
+        fotoProcesando = false;
+        actualizarBotonGuardar();
+        document.getElementById('fotoEstado').textContent = 'No se pudo leer la foto.';
+      };
+
+      reader.onload = function (evt) {
+        var img = new Image();
+        img.onerror = function () {
+          fotoProcesando = false;
+          actualizarBotonGuardar();
+          document.getElementById('fotoEstado').textContent = 'Formato de imagen no válido.';
+        };
+        img.onload = function () {
+          var canvas = document.createElement('canvas');
+          var escala = Math.min(1, MAX_FOTO_PX / Math.max(img.width, img.height));
+          canvas.width = Math.round(img.width * escala);
+          canvas.height = Math.round(img.height * escala);
+          var ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          fotoBase64 = canvas.toDataURL('image/jpeg', CALIDAD_JPEG);
+          fotoProcesando = false;
+          actualizarBotonGuardar();
+          document.getElementById('fotoEstado').textContent = 'Foto lista ✓';
+        };
+        img.src = evt.target.result;
+      };
+
+      reader.readAsDataURL(file);
+    }
+
+    /* ---------- Envío ---------- */
+
+    function subirFoto(base64) {
+      return new Promise(function (resolve) {
+        if (!base64 || SCRIPT_URL.indexOf('https://') !== 0) {
+          resolve(null);
+          return;
+        }
+
+        var controlador = new AbortController();
+        var temporizador = setTimeout(function () { controlador.abort(); }, TIMEOUT_SUBIDA_MS);
+
+        fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ image: base64 }),
+          signal: controlador.signal
+        })
+          .then(function (res) { return res.json(); })
+          .then(function (data) {
+            clearTimeout(temporizador);
+            if (data && data.ok && data.url) {
+              resolve(data.url);
+            } else {
+              alert('Error subiendo a Drive: ' + ((data && data.error) || 'desconocido') + '\nLa foto se guardará solo en este móvil.');
+              resolve(base64);
+            }
+          })
+          .catch(function () {
+            clearTimeout(temporizador);
+            alert('No se pudo conectar con Drive. La foto se guardará solo en este móvil.');
+            resolve(base64);
+          });
+      });
+    }
+
+    function registrarIncidencia(e) {
+      e.preventDefault();
+
+      if (fotoProcesando) {
+        alert('Espera un momento: la foto todavía se está procesando.');
+        return;
+      }
+
+      var desc = document.getElementById('formDescripcion').value.trim();
+      if (!desc) { return; }
+
+      var btn = document.getElementById('btnGuardar');
+      btn.disabled = true;
+      btn.textContent = fotoBase64 ? 'SUBIENDO FOTO A DRIVE...' : 'GUARDANDO...';
+
+      var tipos = document.getElementsByName('formTipo');
+      var tipoSeleccionado = 'limpieza';
+      for (var i = 0; i < tipos.length; i++) {
+        if (tipos[i].checked) { tipoSeleccionado = tipos[i].value; }
+      }
+
+      var ahora = new Date();
+
+      subirFoto(fotoBase64).then(function (urlFoto) {
+        var nuevo = {
+          id: String(ahora.getTime()) + '-' + Math.random().toString(36).slice(2, 7),
+          fechaISO: ahora.toISOString(),
+          hora: ahora.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          area: document.getElementById('formArea').value,
+          tipo: tipoSeleccionado,
+          prioridad: document.getElementById('formPrioridad').value,
+          usuario: document.getElementById('userSelect').value || usuarioActual,
+          descripcion: desc,
+          estado: 'pendiente',
+          foto: urlFoto
+        };
+
+        reportes.unshift(nuevo);
+        guardar();
+
+        document.getElementById('formDescripcion').value = '';
+        document.getElementById('formFoto').value = '';
+        document.getElementById('fotoEstado').textContent = '';
+        fotoBase64 = null;
+        fotoProcesando = false;
+        btn.disabled = false;
+        btn.textContent = 'REGISTRAR INCIDENCIA';
+        cerrarModalForm();
+        render();
+      });
+    }
+
+    /* ---------- Eventos ---------- */
+
+    document.getElementById('btnAbrirModal').addEventListener('click', abrirModalForm);
+    document.getElementById('btnCerrarModal').addEventListener('click', cerrarModalForm);
+    document.getElementById('btnAddUser').addEventListener('click', agregarPersonal);
+    document.getElementById('formularioIncidencia').addEventListener('submit', registrarIncidencia);
+
+    document.getElementById('userSelect').addEventListener('change', function (e) {
+      usuarioActual = e.target.value;
+      localStorage.setItem('limon_loco_user', usuarioActual);
+    });
+
+    document.getElementById('formFoto').addEventListener('change', function (e) {
+      var file = e.target.files && e.target.files[0];
+      if (!file) {
+        fotoBase64 = null;
+        document.getElementById('fotoEstado').textContent = '';
+        return;
+      }
+      procesarFoto(file);
+    });
+
+    document.querySelectorAll('.btn-filter').forEach(function (b) {
+      b.addEventListener('click', function () { filtrar(b.dataset.filtro, b); });
+    });
+
+    document.getElementById('modalFoto').addEventListener('click', cerrarFoto);
+
+    document.getElementById('modalForm').addEventListener('click', function (e) {
+      if (e.target === this) { cerrarModalForm(); }
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        cerrarModalForm();
+        cerrarFoto();
+      }
+    });
+
+    /* ---------- Init ---------- */
+
+    actualizarSelectPersonal();
+    render();
+  </script>
+</body>
+</html>
+
