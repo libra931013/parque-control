@@ -7,12 +7,12 @@
   <title>Limón Loco Staff</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background-color: #0f172a; color: #f8fafc; padding-bottom: 24px; }
+    body { background-color: #0f172a; color: #f8fafc; padding-bottom: 32px; }
 
-    button, select, .btn-main, .btn-filter, .btn-action, .btn-close, .btn-icon, header { user-select: none; -webkit-user-select: none; }
+    button, select, .btn-main, .btn-tab, .btn-subtab, .btn-action, .btn-close, .btn-icon, .nav-card, header { user-select: none; -webkit-user-select: none; }
 
     header { background: linear-gradient(to right, #f59e0b, #facc15); padding: 14px 16px; color: #020617; position: sticky; top: 0; z-index: 40; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.3); }
-    .header-content { max-width: 440px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .header-content { max-width: 460px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
     .brand-title { font-weight: 900; font-size: 18px; line-height: 1; }
     .brand-sub { font-size: 11px; font-weight: 700; opacity: 0.8; margin-top: 2px; }
@@ -23,7 +23,11 @@
     .user-chip .rol { font-size: 9px; font-weight: 800; opacity: 0.7; text-transform: uppercase; }
     .btn-icon { background: #020617; color: #facc15; border: none; width: 28px; height: 28px; border-radius: 8px; font-weight: 900; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
 
-    main { max-width: 440px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+    main { max-width: 460px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+
+    .top-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .btn-back { background: #1e293b; color: #f8fafc; border: 1px solid #334155; padding: 8px 12px; border-radius: 12px; font-size: 12px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+    .page-label { font-size: 11px; font-weight: 900; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px; }
 
     .sync-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 10px; font-weight: 800; padding: 8px 12px; border-radius: 12px; border: 1px solid #334155; background: #1e293b; color: #94a3b8; }
     .sync-bar.ok { border-color: rgba(16, 185, 129, 0.4); color: #34d399; }
@@ -40,13 +44,44 @@
     .text-amber { color: #facc15; }
     .text-red { color: #f87171; }
 
-    .btn-main { width: 100%; background: linear-gradient(to right, #facc15, #f59e0b); color: #020617; font-weight: 900; padding: 16px; border-radius: 16px; border: none; font-size: 15px; box-shadow: 0 10px 15px -3px rgba(245, 158, 11, 0.3); display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; }
+    .home-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    .nav-card { background: #1e293b; border: 1px solid #334155; border-radius: 20px; padding: 18px; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 8px; transition: transform 0.12s, border-color 0.15s; }
+    .nav-card:active { transform: scale(0.98); }
+    .nav-card.limpieza { border-color: rgba(250, 204, 21, 0.45); }
+    .nav-card.defecto { border-color: rgba(239, 68, 68, 0.45); }
+    .nav-card-top { display: flex; justify-content: space-between; align-items: center; }
+    .nav-card-title { font-size: 17px; font-weight: 900; color: #f8fafc; }
+    .nav-card-sub { font-size: 12px; color: #94a3b8; line-height: 1.4; }
+    .nav-pill { font-size: 11px; font-weight: 900; padding: 4px 10px; border-radius: 999px; }
+    .nav-pill.amber { background: rgba(250, 204, 21, 0.18); color: #fde047; }
+    .nav-pill.red { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
+
+    .btn-main { width: 100%; background: linear-gradient(to right, #facc15, #f59e0b); color: #020617; font-weight: 900; padding: 15px; border-radius: 16px; border: none; font-size: 14px; box-shadow: 0 10px 15px -3px rgba(245, 158, 11, 0.28); display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; }
     .btn-main:active { transform: scale(0.97); }
     .btn-main:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-secondary { width: 100%; background: #1e293b; color: #f8fafc; font-weight: 800; padding: 13px; border-radius: 14px; border: 1px solid #334155; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
 
-    .filter-bar { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
-    .btn-filter { background: #1e293b; color: #cbd5e1; font-size: 12px; font-weight: 700; padding: 8px 14px; border-radius: 12px; border: 1px solid #334155; white-space: nowrap; cursor: pointer; }
-    .btn-filter.active { background: #facc15; color: #020617; border-color: #facc15; }
+    .subtabs-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .subtabs-row.two { grid-template-columns: 1fr 1fr; }
+    .btn-subtab { background: #1e293b; color: #94a3b8; font-size: 11px; font-weight: 800; padding: 10px 8px; border-radius: 12px; border: 1px solid #334155; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px; text-align: center; }
+    .btn-subtab.active.pendiente { background: rgba(245, 158, 11, 0.18); color: #fde047; border-color: rgba(245, 158, 11, 0.55); }
+    .btn-subtab.active.resuelto { background: rgba(16, 185, 129, 0.18); color: #34d399; border-color: rgba(16, 185, 129, 0.55); }
+    .btn-subtab.active.diario { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.55); }
+    .tab-badge { font-size: 10px; font-weight: 900; padding: 1px 6px; border-radius: 10px; background: rgba(15, 23, 42, 0.45); color: inherit; }
+
+    .filters-box { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .filter-select, .filter-date { background: #1e293b; border: 1px solid #334155; color: #f8fafc; padding: 9px 10px; border-radius: 12px; font-size: 11px; font-weight: 700; outline: none; width: 100%; }
+
+    .pending-areas-box { background: #1e293b; border: 1px solid rgba(250, 204, 21, 0.35); border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+    .pending-areas-title { font-size: 11px; font-weight: 900; color: #fde047; text-transform: uppercase; }
+    .chips-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+    .area-chip { font-size: 10px; font-weight: 800; padding: 4px 8px; border-radius: 999px; background: rgba(239, 68, 68, 0.15); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.3); }
+    .area-chip.ok { background: rgba(16, 185, 129, 0.15); color: #34d399; border-color: rgba(16, 185, 129, 0.35); }
+
+    .checklist-card { background: #1e293b; border: 1px solid #334155; border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+    .area-check-grid { display: flex; flex-direction: column; gap: 6px; }
+    .area-check-item { display: flex; align-items: center; gap: 10px; background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 10px 12px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .area-check-item input { width: 16px; height: 16px; accent-color: #facc15; }
 
     .report-card { background: #1e293b; border-radius: 16px; padding: 14px; border: 1px solid #334155; display: flex; flex-direction: column; gap: 10px; }
     .report-card.urgent { border-color: rgba(239, 68, 68, 0.6); background: rgba(239, 68, 68, 0.05); }
@@ -60,10 +95,13 @@
     .badge-type.defect { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
     .report-desc { font-size: 12px; color: #94a3b8; margin-top: 4px; line-height: 1.4; word-break: break-word; }
     .report-img { width: 100%; height: 150px; object-fit: cover; border-radius: 10px; border: 1px solid #334155; cursor: pointer; background: #0f172a; }
-    .report-footer { border-top: 1px solid #334155; padding-top: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 10px; color: #94a3b8; }
-    .btn-action { padding: 6px 12px; border-radius: 8px; font-weight: 800; font-size: 11px; border: none; cursor: pointer; white-space: nowrap; }
+    .report-footer { border-top: 1px solid #334155; padding-top: 8px; display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 10px; color: #94a3b8; }
+    .actions-group { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .btn-action { padding: 6px 10px; border-radius: 8px; font-weight: 800; font-size: 11px; border: none; cursor: pointer; white-space: nowrap; }
     .btn-action.pending { background: #facc15; color: #020617; }
     .btn-action.solved { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
+    .btn-action.wa { background: rgba(34, 197, 94, 0.18); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.35); }
+    .btn-action.del { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); }
 
     .resolution-box { background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 3px; }
     .resolution-title { font-size: 10px; font-weight: 800; color: #34d399; }
@@ -71,7 +109,7 @@
 
     .modal-overlay { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.85); backdrop-filter: blur(4px); display: none; z-index: 50; align-items: flex-end; justify-content: center; }
     .modal-overlay.open { display: flex; }
-    .modal-body { background: #1e293b; width: 100%; max-width: 440px; border-top-left-radius: 24px; border-top-right-radius: 24px; padding: 20px; border: 1px solid #334155; max-height: 90vh; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+    .modal-body { background: #1e293b; width: 100%; max-width: 460px; border-top-left-radius: 24px; border-top-right-radius: 24px; padding: 20px; border: 1px solid #334155; max-height: 90vh; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
     .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; padding-bottom: 10px; }
     .btn-close { width: 32px; height: 32px; border-radius: 50%; background: #334155; color: #cbd5e1; border: none; font-weight: 900; cursor: pointer; }
 
@@ -130,7 +168,6 @@
   </div>
 
   <div id="app" class="oculto">
-
     <header>
       <div class="header-content">
         <div class="brand">
@@ -172,22 +209,115 @@
         </div>
       </div>
 
-      <button type="button" id="btnAbrirModal" class="btn-main">
-        <span style="font-size: 18px;">➕</span>
-        <span>NUEVO REPORTE CON FOTO</span>
-      </button>
+      <!-- PÁGINA 1: INICIO -->
+      <section id="vistaInicio" class="home-grid">
+        <button type="button" id="irLimpieza" class="nav-card limpieza">
+          <div class="nav-card-top">
+            <span class="nav-card-title">🧹 Suciedad y Limpieza</span>
+            <span id="badgeHomeLimpieza" class="nav-pill amber">0 pendientes</span>
+          </div>
+          <div class="nav-card-sub">Pendientes, historial de resueltos y <strong>Reporte del día</strong> con áreas limpiadas.</div>
+        </button>
 
-      <div class="filter-bar">
-        <button type="button" class="btn-filter active" data-filtro="todos">Todos</button>
-        <button type="button" class="btn-filter" data-filtro="pendiente">Pendientes</button>
-        <button type="button" class="btn-filter" data-filtro="limpieza">🧹 Suciedad</button>
-        <button type="button" class="btn-filter" data-filtro="defecto">🛠️ Defectos</button>
-      </div>
+        <button type="button" id="irDefectos" class="nav-card defecto">
+          <div class="nav-card-top">
+            <span class="nav-card-title">🛠️ Defectos y Mantenimiento</span>
+            <span id="badgeHomeDefecto" class="nav-pill red">0 pendientes</span>
+          </div>
+          <div class="nav-card-sub">Averías, riesgos urgentes y apartado de resueltos con comentario de reparación.</div>
+        </button>
 
-      <div id="contenedorReportes" style="display: flex; flex-direction: column; gap: 10px;"></div>
+        <button type="button" id="btnAbrirModalInicio" class="btn-main">
+          <span>➕ NUEVO REPORTE CON FOTO</span>
+        </button>
+      </section>
+
+      <!-- PÁGINA 2: APARTADO ACTIVO (LIMPIEZA O DEFECTOS) -->
+      <section id="vistaApartado" class="oculto" style="display: flex; flex-direction: column; gap: 12px;">
+        <div class="top-nav">
+          <button type="button" id="btnVolverInicio" class="btn-back">← Inicio</button>
+          <span id="tituloApartado" class="page-label">APARTADO</span>
+        </div>
+
+        <button type="button" id="btnAbrirModalApartado" class="btn-main">
+          <span>➕ NUEVO REPORTE CON FOTO</span>
+        </button>
+
+        <div id="subtabsLimpieza" class="subtabs-row">
+          <button type="button" class="btn-subtab pendiente active" data-sub="pendiente">
+            <span>Pendientes</span>
+            <span id="badgeLimPend" class="tab-badge">0</span>
+          </button>
+          <button type="button" class="btn-subtab resuelto" data-sub="resuelto">
+            <span>✓ Resueltos</span>
+            <span id="badgeLimRes" class="tab-badge">0</span>
+          </button>
+          <button type="button" class="btn-subtab diario" data-sub="diario">
+            <span>📋 Reporte del día</span>
+          </button>
+        </div>
+
+        <div id="subtabsDefectos" class="subtabs-row two oculto">
+          <button type="button" class="btn-subtab pendiente active" data-sub="pendiente">
+            <span>Pendientes</span>
+            <span id="badgeDefPend" class="tab-badge">0</span>
+          </button>
+          <button type="button" class="btn-subtab resuelto" data-sub="resuelto">
+            <span>✓ Resueltos</span>
+            <span id="badgeDefRes" class="tab-badge">0</span>
+          </button>
+        </div>
+
+        <!-- Filtros para Resueltos -->
+        <div id="filtrosResueltos" class="filters-box oculto">
+          <select id="filtroAreaRes" class="filter-select">
+            <option value="">Todas las áreas</option>
+          </select>
+          <input id="filtroFechaRes" type="date" class="filter-date">
+        </div>
+
+        <!-- Contenido Reporte del día (solo en Limpieza) -->
+        <div id="seccionReporteDia" class="oculto" style="display: flex; flex-direction: column; gap: 12px;">
+          <div class="pending-areas-box">
+            <div class="pending-areas-title">Áreas pendientes de limpiar hoy</div>
+            <div id="chipsAreasHoy" class="chips-wrap"></div>
+          </div>
+
+          <form id="formReporteDia" class="checklist-card">
+            <div class="seccion-titulo">Registrar limpieza del turno</div>
+            <div class="form-group">
+              <label class="form-label" for="turnoDia">Turno</label>
+              <select id="turnoDia" class="form-control">
+                <option value="Mañana">☀️ Mañana</option>
+                <option value="Tarde">🌅 Tarde</option>
+                <option value="Cierre">🌙 Cierre</option>
+              </select>
+            </div>
+
+            <div class="area-check-grid" id="checklistAreas"></div>
+
+            <div class="form-group">
+              <label class="form-label" for="notaDia">Observaciones del turno</label>
+              <textarea id="notaDia" rows="2" class="form-control" placeholder="Ej. Desinfección completa de piscina de bolas..."></textarea>
+            </div>
+
+            <button type="submit" class="btn-main">GUARDAR REPORTE DEL DÍA</button>
+          </form>
+
+          <div class="filters-box" style="grid-template-columns: 1fr;">
+            <input id="filtroFechaDia" type="date" class="filter-date">
+          </div>
+
+          <div id="listaReportesDia" style="display: flex; flex-direction: column; gap: 10px;"></div>
+        </div>
+
+        <!-- Listado de reportes (Pendientes / Resueltos) -->
+        <div id="contenedorReportes" style="display: flex; flex-direction: column; gap: 10px;"></div>
+      </section>
     </main>
   </div>
 
+  <!-- Modal Nuevo Reporte -->
   <div id="modalForm" class="modal-overlay">
     <div class="modal-body">
       <div class="modal-header">
@@ -198,19 +328,11 @@
       <form id="formularioIncidencia" style="display: flex; flex-direction: column; gap: 12px;">
         <div class="form-group">
           <label class="form-label" for="formArea">Área del Parque</label>
-          <select id="formArea" class="form-control">
-            <option value="Piscina de Bolas">🔴 Piscina de Bolas</option>
-            <option value="Toboganes &amp; Túneles">🛝 Toboganes &amp; Túneles</option>
-            <option value="Camas Elásticas">🤸 Camas Elásticas</option>
-            <option value="Zona VR / Simuladores">🥽 Zona VR / Simuladores</option>
-            <option value="Zona Baby (0-3 años)">🧸 Zona Baby (0-3 años)</option>
-            <option value="Cafetería &amp; Mesas">☕ Cafetería &amp; Mesas</option>
-            <option value="Aseos / Baños">🚻 Aseos / Baños</option>
-          </select>
+          <select id="formArea" class="form-control"></select>
         </div>
 
         <div class="form-group">
-          <span class="form-label">Tipo de Incidencia</span>
+          <span class="form-label">Apartado</span>
           <div class="radio-grid">
             <label class="radio-btn">
               <input type="radio" name="formTipo" value="limpieza" checked> 🧹 Suciedad
@@ -246,6 +368,7 @@
     </div>
   </div>
 
+  <!-- Modal Resolver -->
   <div id="modalResolver" class="modal-overlay">
     <div class="modal-body">
       <div class="modal-header">
@@ -261,11 +384,11 @@
       </div>
 
       <div id="resolverQuien" class="hint"></div>
-
       <button type="button" id="btnConfirmarResolver" class="btn-main">CONFIRMAR SOLUCIÓN</button>
     </div>
   </div>
 
+  <!-- Modal Admin -->
   <div id="modalAdmin" class="modal-overlay">
     <div class="modal-body">
       <div class="modal-header">
@@ -274,22 +397,18 @@
       </div>
 
       <div class="seccion-titulo">Nuevo usuario</div>
-
       <div class="form-group">
         <label class="form-label" for="nuevoUsuario">Usuario (para entrar)</label>
         <input id="nuevoUsuario" class="form-control" placeholder="ej. armando" autocapitalize="none">
       </div>
-
       <div class="form-group">
         <label class="form-label" for="nuevoNombre">Nombre completo</label>
         <input id="nuevoNombre" class="form-control" placeholder="ej. Armando Arriaga">
       </div>
-
       <div class="form-group">
         <label class="form-label" for="nuevoPassword">Contraseña (mín. 6)</label>
         <input id="nuevoPassword" type="password" class="form-control" placeholder="••••••">
       </div>
-
       <div class="form-group">
         <label class="form-label" for="nuevoRol">Rol</label>
         <select id="nuevoRol" class="form-control">
@@ -297,7 +416,6 @@
           <option value="admin">Administrador (gestiona usuarios)</option>
         </select>
       </div>
-
       <button type="button" id="btnCrearUsuario" class="btn-main">CREAR USUARIO</button>
 
       <div class="seccion-titulo" style="margin-top: 6px;">Usuarios existentes</div>
@@ -305,6 +423,7 @@
     </div>
   </div>
 
+  <!-- Modal Foto -->
   <div id="modalFoto" class="modal-overlay">
     <img id="modalFotoImg" alt="Foto de la incidencia">
   </div>
@@ -314,19 +433,37 @@
 
     var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzC6Nr_kQlGB8-WhCb2iJefXM1IcLs9yEFRmhOVii8lLAc6xq_InWbneCWNcojB7g-5/exec';
 
+    var AREAS = [
+      'Piscina de Bolas',
+      'Toboganes & Túneles',
+      'Camas Elásticas',
+      'Zona VR / Simuladores',
+      'Zona Baby (0-3 años)',
+      'Cafetería & Mesas',
+      'Aseos / Baños'
+    ];
+
     var MAX_FOTO_PX = 900;
     var CALIDAD_JPEG = 0.7;
     var TIMEOUT_MS = 20000;
 
-    var CLAVE_CACHE = 'limon_loco_cache_v2';
-    var CLAVE_PENDIENTES = 'limon_loco_pendientes_v2';
+    var CLAVE_CACHE = 'limon_loco_cache_v3';
+    var CLAVE_PENDIENTES = 'limon_loco_pendientes_v3';
+    var CLAVE_DIARIOS = 'limon_loco_diarios_v3';
+    var CLAVE_DIARIOS_PEND = 'limon_loco_diarios_pend_v3';
     var CLAVE_SESION = 'limon_loco_sesion';
 
     var sesion = { token: '', usuario: '', nombre: '', rol: '' };
     var usuarios = [];
     var reportes = [];
     var pendientes = [];
-    var filtroActual = 'todos';
+    var reportesDiarios = [];
+    var diariosPendientes = [];
+
+    var vistaActual = 'inicio';
+    var apartadoActual = 'limpieza';
+    var subApartadoActual = 'pendiente';
+
     var fotoBase64 = null;
     var fotoProcesando = false;
     var sincronizando = false;
@@ -348,6 +485,15 @@
       } catch (e) { return false; }
     }
 
+    function fechaLocalISO(d) {
+      var dt = d instanceof Date ? d : new Date(d);
+      if (isNaN(dt.getTime())) { return ''; }
+      var y = dt.getFullYear();
+      var m = ('0' + (dt.getMonth() + 1)).slice(-2);
+      var day = ('0' + dt.getDate()).slice(-2);
+      return y + '-' + m + '-' + day;
+    }
+
     function formatearFecha(iso) {
       if (!iso) { return ''; }
       var d = new Date(iso);
@@ -359,6 +505,14 @@
       return dd + '/' + mm + '/' + d.getFullYear() + ' ' + hh + ':' + mi;
     }
 
+    function todosLosReportes() {
+      return pendientes.concat(reportes);
+    }
+
+    function todosLosDiarios() {
+      return diariosPendientes.concat(reportesDiarios);
+    }
+
     function buscarReporte(id) {
       var encontrado = null;
       todosLosReportes().forEach(function (r) { if (r.id === id) { encontrado = r; } });
@@ -367,13 +521,46 @@
 
     function esAdmin() { return sesion.rol === 'admin'; }
 
+    function poblarAreas() {
+      var selForm = document.getElementById('formArea');
+      var selFiltro = document.getElementById('filtroAreaRes');
+      var checkGrid = document.getElementById('checklistAreas');
+
+      selForm.innerHTML = '';
+      selFiltro.innerHTML = '<option value="">Todas las áreas</option>';
+      checkGrid.innerHTML = '';
+
+      AREAS.forEach(function (area) {
+        var opt1 = document.createElement('option');
+        opt1.value = area;
+        opt1.textContent = area;
+        selForm.appendChild(opt1);
+
+        var opt2 = document.createElement('option');
+        opt2.value = area;
+        opt2.textContent = area;
+        selFiltro.appendChild(opt2);
+
+        var label = document.createElement('label');
+        label.className = 'area-check-item';
+        var cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.value = area;
+        cb.className = 'check-area-dia';
+        var span = document.createElement('span');
+        span.textContent = area;
+        label.appendChild(cb);
+        label.appendChild(span);
+        checkGrid.appendChild(label);
+      });
+    }
+
     function api(payload) {
       return new Promise(function (resolve, reject) {
         if (!SCRIPT_URL || SCRIPT_URL.indexOf('https://') !== 0) {
           reject(new Error('SCRIPT_URL no configurada'));
           return;
         }
-
         var cuerpo = {};
         for (var k in payload) { if (Object.prototype.hasOwnProperty.call(payload, k)) { cuerpo[k] = payload[k]; } }
         if (sesion.token) { cuerpo.token = sesion.token; }
@@ -423,10 +610,8 @@
     function mostrarApp() {
       document.getElementById('pantallaLogin').classList.add('oculto');
       document.getElementById('app').classList.remove('oculto');
-
       document.getElementById('chipNombre').textContent = sesion.nombre || sesion.usuario;
       document.getElementById('chipRol').textContent = sesion.rol === 'admin' ? 'Administrador' : 'Staff';
-
       var btnAdmin = document.getElementById('btnAdmin');
       if (esAdmin()) { btnAdmin.classList.remove('oculto'); } else { btnAdmin.classList.add('oculto'); }
     }
@@ -469,9 +654,7 @@
 
     function salir() {
       if (!confirm('¿Cerrar sesión?')) { return; }
-      api({ action: 'logout' }).catch(function () {}).then(function () {
-        cerrarSesionLocal();
-      });
+      api({ action: 'logout' }).catch(function () {}).then(function () { cerrarSesionLocal(); });
     }
 
     function cargarTodo() {
@@ -496,10 +679,8 @@
 
     function enviarPendientes() {
       if (pendientes.length === 0) { return Promise.resolve(); }
-
       var copia = pendientes.slice();
       var cadena = Promise.resolve();
-
       copia.forEach(function (item) {
         cadena = cadena.then(function () {
           return api({ action: 'create', report: item })
@@ -508,26 +689,48 @@
               escribirJSON(CLAVE_PENDIENTES, pendientes);
               reportes.unshift(item);
             })
-            .catch(function () { });
+            .catch(function () {});
         });
       });
+      return cadena;
+    }
 
+    function enviarDiariosPendientes() {
+      if (diariosPendientes.length === 0) { return Promise.resolve(); }
+      var copia = diariosPendientes.slice();
+      var cadena = Promise.resolve();
+      copia.forEach(function (item) {
+        cadena = cadena.then(function () {
+          return api({ action: 'diarios.crear', diario: item })
+            .then(function () {
+              diariosPendientes = diariosPendientes.filter(function (p) { return p.id !== item.id; });
+              escribirJSON(CLAVE_DIARIOS_PEND, diariosPendientes);
+              reportesDiarios.unshift(item);
+            })
+            .catch(function () {});
+        });
+      });
       return cadena;
     }
 
     function sincronizar(silencioso) {
       if (sincronizando) { return Promise.resolve(); }
       sincronizando = true;
-
       var btn = document.getElementById('btnSync');
       btn.disabled = true;
       if (!silencioso) { pintarEstadoSync('', 'Sincronizando...'); }
 
       return enviarPendientes()
+        .then(function () { return enviarDiariosPendientes(); })
         .then(function () { return api({ action: 'list' }); })
         .then(function (data) {
           reportes = Array.isArray(data.reportes) ? data.reportes : [];
           escribirJSON(CLAVE_CACHE, reportes);
+          return api({ action: 'diarios.list' }).catch(function () { return { diarios: reportesDiarios }; });
+        })
+        .then(function (data) {
+          reportesDiarios = Array.isArray(data.diarios) ? data.diarios : [];
+          escribirJSON(CLAVE_DIARIOS, reportesDiarios);
           pintarEstadoSync('ok', 'Sincronizado · ' + reportes.length + ' reportes');
           render();
         })
@@ -542,13 +745,80 @@
         });
     }
 
-    function todosLosReportes() {
-      return pendientes.concat(reportes);
-    }
-
     function esDeHoy(item) {
       if (!item.fechaISO) { return true; }
-      return new Date(item.fechaISO).toDateString() === new Date().toDateString();
+      return fechaLocalISO(item.fechaISO) === fechaLocalISO(new Date());
+    }
+
+    function irAInicio() {
+      vistaActual = 'inicio';
+      document.getElementById('vistaInicio').classList.remove('oculto');
+      document.getElementById('vistaApartado').classList.add('oculto');
+      render();
+    }
+
+    function abrirApartado(apartado, sub) {
+      vistaActual = 'apartado';
+      apartadoActual = apartado;
+      subApartadoActual = sub || 'pendiente';
+
+      document.getElementById('vistaInicio').classList.add('oculto');
+      document.getElementById('vistaApartado').classList.remove('oculto');
+
+      document.getElementById('tituloApartado').textContent =
+        apartado === 'limpieza' ? '🧹 SUCIEDAD Y LIMPIEZA' : '🛠️ DEFECTOS Y MANTENIMIENTO';
+
+      var subLim = document.getElementById('subtabsLimpieza');
+      var subDef = document.getElementById('subtabsDefectos');
+      if (apartado === 'limpieza') {
+        subLim.classList.remove('oculto');
+        subDef.classList.add('oculto');
+        subLim.querySelectorAll('.btn-subtab').forEach(function (b) {
+          b.classList.toggle('active', b.dataset.sub === subApartadoActual);
+        });
+      } else {
+        subLim.classList.add('oculto');
+        subDef.classList.remove('oculto');
+        if (subApartadoActual === 'diario') { subApartadoActual = 'pendiente'; }
+        subDef.querySelectorAll('.btn-subtab').forEach(function (b) {
+          b.classList.toggle('active', b.dataset.sub === subApartadoActual);
+        });
+      }
+
+      render();
+    }
+
+    function compartirWhatsApp(item) {
+      var texto = '🚨 *URGENTE - Limón Loco*\n' +
+        'Área: ' + item.area + '\n' +
+        'Tipo: ' + (item.tipo === 'defecto' ? 'Defecto' : 'Suciedad') + '\n' +
+        'Detalle: ' + item.descripcion + '\n' +
+        'Reportado por: ' + item.usuario;
+      window.open('https://wa.me/?text=' + encodeURIComponent(texto), '_blank');
+    }
+
+    function eliminarReporte(id) {
+      if (!confirm('¿Eliminar este reporte? Esta acción no se puede deshacer.')) { return; }
+
+      var esLocal = pendientes.some(function (p) { return p.id === id; });
+
+      if (esLocal) {
+        pendientes = pendientes.filter(function (p) { return p.id !== id; });
+        escribirJSON(CLAVE_PENDIENTES, pendientes);
+        render();
+        return;
+      }
+
+      api({ action: 'delete', id: id })
+        .then(function () {
+          reportes = reportes.filter(function (r) { return r.id !== id; });
+          escribirJSON(CLAVE_CACHE, reportes);
+          render();
+        })
+        .catch(function (err) {
+          if (manejarError(err)) { return; }
+          alert('No se pudo eliminar: ' + (err && err.message ? err.message : 'sin conexión'));
+        });
     }
 
     function crearCard(item) {
@@ -558,9 +828,7 @@
       var esLocal = pendientes.some(function (p) { return p.id === item.id; });
 
       var card = document.createElement('div');
-      card.className = 'report-card'
-        + (esUrgente && !estaResuelto ? ' urgent' : '')
-        + (esLocal ? ' local' : '');
+      card.className = 'report-card' + (esUrgente && !estaResuelto ? ' urgent' : '') + (esLocal ? ' local' : '');
 
       var header = document.createElement('div');
       header.className = 'report-header';
@@ -572,17 +840,16 @@
       left.appendChild(area);
 
       if (esUrgente && !estaResuelto) {
-        var badgeUrgente = document.createElement('span');
-        badgeUrgente.className = 'badge-urgent';
-        badgeUrgente.textContent = 'URGENTE';
-        left.appendChild(badgeUrgente);
+        var bUrg = document.createElement('span');
+        bUrg.className = 'badge-urgent';
+        bUrg.textContent = 'URGENTE';
+        left.appendChild(bUrg);
       }
-
       if (esLocal) {
-        var badgeLocal = document.createElement('span');
-        badgeLocal.className = 'badge-local';
-        badgeLocal.textContent = 'SIN ENVIAR';
-        left.appendChild(badgeLocal);
+        var bLoc = document.createElement('span');
+        bLoc.className = 'badge-local';
+        bLoc.textContent = 'SIN ENVIAR';
+        left.appendChild(bLoc);
       }
 
       var desc = document.createElement('div');
@@ -611,21 +878,18 @@
       if (estaResuelto) {
         var caja = document.createElement('div');
         caja.className = 'resolution-box';
-
         var titulo = document.createElement('div');
         titulo.className = 'resolution-title';
         var quien = item.resueltoPor || 'Sin registrar';
         var cuando = formatearFecha(item.fechaResolucion);
         titulo.textContent = '✓ Resuelto por ' + quien + (cuando ? ' · ' + cuando : '');
         caja.appendChild(titulo);
-
         if (item.comentarioResolucion) {
           var texto = document.createElement('div');
           texto.className = 'resolution-text';
           texto.textContent = item.comentarioResolucion;
           caja.appendChild(texto);
         }
-
         card.appendChild(caja);
       }
 
@@ -635,72 +899,245 @@
       var meta = document.createElement('span');
       meta.textContent = '👤 ' + item.usuario + ' (' + (item.hora || '') + ')';
 
+      var acciones = document.createElement('div');
+      acciones.className = 'actions-group';
+
+      if (esUrgente && !estaResuelto) {
+        var btnWa = document.createElement('button');
+        btnWa.type = 'button';
+        btnWa.className = 'btn-action wa';
+        btnWa.textContent = 'WhatsApp';
+        btnWa.addEventListener('click', function () { compartirWhatsApp(item); });
+        acciones.appendChild(btnWa);
+      }
+
       var btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'btn-action ' + (estaResuelto ? 'solved' : 'pending');
       btn.textContent = estaResuelto ? '↩ Reabrir' : 'Marcar Solucionado';
       btn.addEventListener('click', function () { accionEstado(item.id); });
+      acciones.appendChild(btn);
+
+      if (esAdmin() || esLocal) {
+        var btnDel = document.createElement('button');
+        btnDel.type = 'button';
+        btnDel.className = 'btn-action del';
+        btnDel.textContent = 'Eliminar';
+        btnDel.addEventListener('click', function () { eliminarReporte(item.id); });
+        acciones.appendChild(btnDel);
+      }
 
       footer.appendChild(meta);
-      footer.appendChild(btn);
+      footer.appendChild(acciones);
       card.appendChild(footer);
 
       return card;
     }
 
-    function render() {
-      var contenedor = document.getElementById('contenedorReportes');
-      contenedor.innerHTML = '';
+    function eliminarDiario(id) {
+      if (!confirm('¿Eliminar este reporte del día?')) { return; }
 
+      var esLocal = diariosPendientes.some(function (d) { return d.id === id; });
+
+      if (esLocal) {
+        diariosPendientes = diariosPendientes.filter(function (d) { return d.id !== id; });
+        escribirJSON(CLAVE_DIARIOS_PEND, diariosPendientes);
+        renderReporteDia();
+        return;
+      }
+
+      api({ action: 'diarios.eliminar', id: id })
+        .then(function () {
+          reportesDiarios = reportesDiarios.filter(function (d) { return d.id !== id; });
+          escribirJSON(CLAVE_DIARIOS, reportesDiarios);
+          renderReporteDia();
+        })
+        .catch(function (err) {
+          if (manejarError(err)) { return; }
+          alert('No se pudo eliminar: ' + (err && err.message ? err.message : 'sin conexión'));
+        });
+    }
+
+    function renderReporteDia() {
+      var hoy = fechaLocalISO(new Date());
+      var limpiadasHoy = {};
+      todosLosDiarios().forEach(function (d) {
+        if (d.fecha === hoy && Array.isArray(d.areas)) {
+          d.areas.forEach(function (a) { limpiadasHoy[a] = true; });
+        }
+      });
+
+      var chips = document.getElementById('chipsAreasHoy');
+      chips.innerHTML = '';
+      var pendientesHoy = AREAS.filter(function (a) { return !limpiadasHoy[a]; });
+
+      if (pendientesHoy.length === 0) {
+        var okChip = document.createElement('span');
+        okChip.className = 'area-chip ok';
+        okChip.textContent = '✓ Todas las áreas limpiadas hoy';
+        chips.appendChild(okChip);
+      } else {
+        pendientesHoy.forEach(function (a) {
+          var chip = document.createElement('span');
+          chip.className = 'area-chip';
+          chip.textContent = a;
+          chips.appendChild(chip);
+        });
+      }
+
+      var fechaFiltro = document.getElementById('filtroFechaDia').value;
+      var lista = document.getElementById('listaReportesDia');
+      lista.innerHTML = '';
+
+      var filtrados = todosLosDiarios().filter(function (d) {
+        return !fechaFiltro || d.fecha === fechaFiltro;
+      });
+
+      if (filtrados.length === 0) {
+        var vacio = document.createElement('div');
+        vacio.className = 'hint';
+        vacio.style.textAlign = 'center';
+        vacio.textContent = 'No hay reportes del día registrados para esa fecha.';
+        lista.appendChild(vacio);
+        return;
+      }
+
+      filtrados.forEach(function (d) {
+        var esLocal = diariosPendientes.some(function (x) { return x.id === d.id; });
+
+        var card = document.createElement('div');
+        card.className = 'report-card' + (esLocal ? ' local' : '');
+
+        var head = document.createElement('div');
+        head.className = 'report-header';
+        var title = document.createElement('span');
+        title.className = 'area-title';
+        title.textContent = '📋 ' + d.fecha + ' · Turno ' + d.turno;
+        var badge = document.createElement('span');
+        badge.className = 'badge-type clean';
+        badge.textContent = (d.areas ? d.areas.length : 0) + ' áreas';
+        head.appendChild(title);
+        head.appendChild(badge);
+        card.appendChild(head);
+
+        var wrap = document.createElement('div');
+        wrap.className = 'chips-wrap';
+        (d.areas || []).forEach(function (a) {
+          var ch = document.createElement('span');
+          ch.className = 'area-chip ok';
+          ch.textContent = '✓ ' + a;
+          wrap.appendChild(ch);
+        });
+        card.appendChild(wrap);
+
+        if (d.nota) {
+          var nota = document.createElement('div');
+          nota.className = 'report-desc';
+          nota.textContent = d.nota;
+          card.appendChild(nota);
+        }
+
+        var foot = document.createElement('div');
+        foot.className = 'report-footer';
+        var autor = document.createElement('span');
+        autor.textContent = '👤 ' + d.usuario + ' (' + d.hora + ')';
+        foot.appendChild(autor);
+
+        if (esAdmin() || esLocal) {
+          var btnDel = document.createElement('button');
+          btnDel.type = 'button';
+          btnDel.className = 'btn-action del';
+          btnDel.textContent = 'Eliminar';
+          btnDel.addEventListener('click', function () { eliminarDiario(d.id); });
+          foot.appendChild(btnDel);
+        }
+
+        card.appendChild(foot);
+        lista.appendChild(card);
+      });
+    }
+
+    function render() {
       var todos = todosLosReportes();
 
-      var lista = todos.filter(function (r) {
-        if (filtroActual === 'pendiente') { return r.estado === 'pendiente'; }
-        if (filtroActual === 'limpieza') { return r.tipo === 'limpieza'; }
-        if (filtroActual === 'defecto') { return r.tipo === 'defecto'; }
-        return true;
-      });
+      var limPend = todos.filter(function (r) { return r.tipo === 'limpieza' && r.estado === 'pendiente'; }).length;
+      var limRes = todos.filter(function (r) { return r.tipo === 'limpieza' && r.estado === 'resuelto'; }).length;
+      var defPend = todos.filter(function (r) { return r.tipo === 'defecto' && r.estado === 'pendiente'; }).length;
+      var defRes = todos.filter(function (r) { return r.tipo === 'defecto' && r.estado === 'resuelto'; }).length;
 
       document.getElementById('cntTotal').textContent = todos.filter(esDeHoy).length;
       document.getElementById('cntPendientes').textContent = todos.filter(function (r) { return r.estado === 'pendiente'; }).length;
       document.getElementById('cntUrgentes').textContent = todos.filter(function (r) { return r.prioridad === 'urgente' && r.estado === 'pendiente'; }).length;
 
-      if (lista.length === 0) {
-        var vacio = document.createElement('div');
-        vacio.style.cssText = 'text-align:center; padding: 20px; color: #64748b; font-size: 12px; font-weight: 700;';
-        vacio.textContent = 'No hay incidencias en esta lista.';
-        contenedor.appendChild(vacio);
+      document.getElementById('badgeHomeLimpieza').textContent = limPend + ' pendientes';
+      document.getElementById('badgeHomeDefecto').textContent = defPend + ' pendientes';
+      document.getElementById('badgeLimPend').textContent = limPend;
+      document.getElementById('badgeLimRes').textContent = limRes;
+      document.getElementById('badgeDefPend').textContent = defPend;
+      document.getElementById('badgeDefRes').textContent = defRes;
+
+      if (vistaActual !== 'apartado') { return; }
+
+      var secDia = document.getElementById('seccionReporteDia');
+      var filtrosRes = document.getElementById('filtrosResueltos');
+      var cont = document.getElementById('contenedorReportes');
+
+      if (apartadoActual === 'limpieza' && subApartadoActual === 'diario') {
+        secDia.classList.remove('oculto');
+        filtrosRes.classList.add('oculto');
+        cont.classList.add('oculto');
+        renderReporteDia();
         return;
       }
 
-      lista.forEach(function (item) {
-        contenedor.appendChild(crearCard(item));
+      secDia.classList.add('oculto');
+      cont.classList.remove('oculto');
+      cont.innerHTML = '';
+
+      var esRes = subApartadoActual === 'resuelto';
+      if (esRes) {
+        filtrosRes.classList.remove('oculto');
+      } else {
+        filtrosRes.classList.add('oculto');
+      }
+
+      var areaFiltro = document.getElementById('filtroAreaRes').value;
+      var fechaFiltro = document.getElementById('filtroFechaRes').value;
+
+      var lista = todos.filter(function (r) {
+        if (r.tipo !== apartadoActual) { return false; }
+        if (r.estado !== subApartadoActual) { return false; }
+        if (esRes && areaFiltro && r.area !== areaFiltro) { return false; }
+        if (esRes && fechaFiltro && fechaLocalISO(r.fechaResolucion || r.fechaISO) !== fechaFiltro) { return false; }
+        return true;
       });
+
+      if (lista.length === 0) {
+        var vacio = document.createElement('div');
+        vacio.style.cssText = 'text-align:center; padding: 24px 16px; color: #64748b; font-size: 12px; font-weight: 700; background: #1e293b; border-radius: 16px; border: 1px dashed #334155;';
+        vacio.textContent = 'No hay reportes en esta categoría.';
+        cont.appendChild(vacio);
+        return;
+      }
+
+      lista.forEach(function (item) { cont.appendChild(crearCard(item)); });
     }
 
     function accionEstado(id) {
       var item = buscarReporte(id);
       if (!item) { return; }
-
-      if (item.estado === 'resuelto') {
-        reabrirReporte(id);
-      } else {
-        abrirResolver(id);
-      }
+      if (item.estado === 'resuelto') { reabrirReporte(id); } else { abrirResolver(id); }
     }
 
     function abrirResolver(id) {
       var item = buscarReporte(id);
       if (!item) { return; }
-
       idResolviendo = id;
-
       document.getElementById('resolverResumen').textContent = item.area + ' — ' + item.descripcion;
       document.getElementById('resolverComentario').value = '';
       document.getElementById('resolverQuien').textContent =
         'Se registrará como resuelto por ' + (sesion.nombre || sesion.usuario) +
         ' el ' + formatearFecha(new Date().toISOString()) + '.';
-
       document.getElementById('modalResolver').classList.add('open');
       setTimeout(function () { document.getElementById('resolverComentario').focus(); }, 100);
     }
@@ -713,13 +1150,8 @@
     function confirmarResolucion() {
       var id = idResolviendo;
       if (!id) { return; }
-
       var comentario = document.getElementById('resolverComentario').value.trim();
-      if (!comentario) {
-        alert('Escribe un comentario indicando cómo se resolvió.');
-        return;
-      }
-
+      if (!comentario) { alert('Escribe un comentario indicando cómo se resolvió.'); return; }
       var item = buscarReporte(id);
       if (!item) { return; }
 
@@ -734,11 +1166,8 @@
           item.resueltoPor = quien;
           item.fechaResolucion = (data && data.fechaResolucion) || new Date().toISOString();
           item.comentarioResolucion = comentario;
-
           escribirJSON(CLAVE_CACHE, reportes);
           escribirJSON(CLAVE_PENDIENTES, pendientes);
-          pintarEstadoSync('ok', 'Sincronizado · ' + reportes.length + ' reportes');
-
           btn.disabled = false;
           btn.textContent = 'CONFIRMAR SOLUCIÓN';
           cerrarResolver();
@@ -753,13 +1182,9 @@
     }
 
     function reabrirReporte(id) {
-      if (!confirm('¿Reabrir este reporte como pendiente?\n\nSe borrará el comentario de resolución y el registro de quién lo cerró.')) {
-        return;
-      }
-
+      if (!confirm('¿Reabrir este reporte como pendiente?')) { return; }
       var item = buscarReporte(id);
       if (!item) { return; }
-
       api({ action: 'update', id: id, estado: 'pendiente', resueltoPor: '', comentario: '' })
         .then(function () {
           item.estado = 'pendiente';
@@ -776,13 +1201,6 @@
         });
     }
 
-    function filtrar(tipo, btn) {
-      filtroActual = tipo;
-      document.querySelectorAll('.btn-filter').forEach(function (b) { b.classList.remove('active'); });
-      btn.classList.add('active');
-      render();
-    }
-
     function abrirAdmin() {
       document.getElementById('nuevoUsuario').value = '';
       document.getElementById('nuevoNombre').value = '';
@@ -793,14 +1211,11 @@
       cargarUsuarios();
     }
 
-    function cerrarAdmin() {
-      document.getElementById('modalAdmin').classList.remove('open');
-    }
+    function cerrarAdmin() { document.getElementById('modalAdmin').classList.remove('open'); }
 
     function pintarListaUsuarios() {
       var contenedor = document.getElementById('listaUsuarios');
       contenedor.innerHTML = '';
-
       if (usuarios.length === 0) {
         var vacio = document.createElement('div');
         vacio.className = 'hint';
@@ -808,14 +1223,11 @@
         contenedor.appendChild(vacio);
         return;
       }
-
       usuarios.forEach(function (u) {
         var item = document.createElement('div');
         item.className = 'admin-item' + (u.activo ? '' : ' inactivo');
-
         var top = document.createElement('div');
         top.className = 'admin-item-top';
-
         var info = document.createElement('div');
         var nombre = document.createElement('div');
         nombre.className = 'admin-nombre';
@@ -825,18 +1237,15 @@
         usuarioTxt.textContent = '@' + u.usuario + (u.activo ? '' : ' · desactivado');
         info.appendChild(nombre);
         info.appendChild(usuarioTxt);
-
         var rol = document.createElement('span');
         rol.className = 'admin-rol' + (u.rol === 'admin' ? '' : ' staff');
         rol.textContent = u.rol;
-
         top.appendChild(info);
         top.appendChild(rol);
         item.appendChild(top);
 
         var acciones = document.createElement('div');
         acciones.className = 'admin-acciones';
-
         var btnPass = document.createElement('button');
         btnPass.type = 'button';
         btnPass.className = 'btn-mini';
@@ -859,7 +1268,6 @@
           btnBorrar.addEventListener('click', function () { eliminarUsuario(u.usuario); });
           acciones.appendChild(btnBorrar);
         }
-
         item.appendChild(acciones);
         contenedor.appendChild(item);
       });
@@ -870,26 +1278,13 @@
       var nombre = document.getElementById('nuevoNombre').value.trim();
       var password = document.getElementById('nuevoPassword').value;
       var rol = document.getElementById('nuevoRol').value;
-
-      if (!usuario || !password) {
-        alert('Usuario y contraseña son obligatorios.');
-        return;
-      }
-      if (password.length < 6) {
-        alert('La contraseña debe tener al menos 6 caracteres.');
-        return;
-      }
-
+      if (!usuario || !password) { alert('Usuario y contraseña son obligatorios.'); return; }
+      if (password.length < 6) { alert('La contraseña debe tener al menos 6 caracteres.'); return; }
       var btn = document.getElementById('btnCrearUsuario');
       btn.disabled = true;
       btn.textContent = 'CREANDO...';
-
       api({ action: 'usuarios.crear', usuario: usuario, nombre: nombre, password: password, rol: rol })
         .then(function () {
-          document.getElementById('nuevoUsuario').value = '';
-          document.getElementById('nuevoNombre').value = '';
-          document.getElementById('nuevoPassword').value = '';
-          document.getElementById('nuevoRol').value = 'staff';
           btn.disabled = false;
           btn.textContent = 'CREAR USUARIO';
           return cargarUsuarios();
@@ -905,37 +1300,23 @@
     function cambiarPassword(usuario) {
       var nueva = prompt('Nueva contraseña para @' + usuario + ' (mín. 6 caracteres):');
       if (!nueva) { return; }
-      if (nueva.length < 6) {
-        alert('La contraseña debe tener al menos 6 caracteres.');
-        return;
-      }
-
+      if (nueva.length < 6) { alert('La contraseña debe tener al menos 6 caracteres.'); return; }
       api({ action: 'usuarios.actualizar', usuario: usuario, password: nueva })
         .then(function () { alert('Contraseña actualizada.'); })
-        .catch(function (err) {
-          if (manejarError(err)) { return; }
-          alert('No se pudo cambiar: ' + (err && err.message ? err.message : 'error'));
-        });
+        .catch(function (err) { if (!manejarError(err)) alert('Error al cambiar contraseña.'); });
     }
 
     function cambiarActivo(usuario, activo) {
       api({ action: 'usuarios.actualizar', usuario: usuario, activo: activo })
         .then(function () { return cargarUsuarios(); })
-        .catch(function (err) {
-          if (manejarError(err)) { return; }
-          alert('No se pudo cambiar: ' + (err && err.message ? err.message : 'error'));
-        });
+        .catch(function (err) { if (!manejarError(err)) alert('Error al actualizar estado.'); });
     }
 
     function eliminarUsuario(usuario) {
       if (!confirm('¿Eliminar definitivamente a @' + usuario + '?')) { return; }
-
       api({ action: 'usuarios.eliminar', usuario: usuario })
         .then(function () { return cargarUsuarios(); })
-        .catch(function (err) {
-          if (manejarError(err)) { return; }
-          alert('No se pudo eliminar: ' + (err && err.message ? err.message : 'error'));
-        });
+        .catch(function (err) { if (!manejarError(err)) alert('Error al eliminar.'); });
     }
 
     function abrirModalForm() {
@@ -943,33 +1324,22 @@
       fotoProcesando = false;
       document.getElementById('formFoto').value = '';
       document.getElementById('fotoEstado').textContent = '';
+      var radios = document.getElementsByName('formTipo');
+      for (var i = 0; i < radios.length; i++) {
+        radios[i].checked = (radios[i].value === apartadoActual);
+      }
       actualizarBotonGuardar();
       document.getElementById('modalForm').classList.add('open');
     }
 
-    function cerrarModalForm() {
-      document.getElementById('modalForm').classList.remove('open');
-    }
-
-    function abrirFoto(src) {
-      document.getElementById('modalFotoImg').src = src;
-      document.getElementById('modalFoto').classList.add('open');
-    }
-
-    function cerrarFoto() {
-      document.getElementById('modalFoto').classList.remove('open');
-      document.getElementById('modalFotoImg').src = '';
-    }
+    function cerrarModalForm() { document.getElementById('modalForm').classList.remove('open'); }
+    function abrirFoto(src) { document.getElementById('modalFotoImg').src = src; document.getElementById('modalFoto').classList.add('open'); }
+    function cerrarFoto() { document.getElementById('modalFoto').classList.remove('open'); document.getElementById('modalFotoImg').src = ''; }
 
     function actualizarBotonGuardar() {
       var btn = document.getElementById('btnGuardar');
-      if (fotoProcesando) {
-        btn.disabled = true;
-        btn.textContent = 'PROCESANDO FOTO...';
-      } else {
-        btn.disabled = false;
-        btn.textContent = 'REGISTRAR INCIDENCIA';
-      }
+      btn.disabled = fotoProcesando;
+      btn.textContent = fotoProcesando ? 'PROCESANDO FOTO...' : 'REGISTRAR INCIDENCIA';
     }
 
     function procesarFoto(file) {
@@ -977,22 +1347,9 @@
       fotoProcesando = true;
       actualizarBotonGuardar();
       document.getElementById('fotoEstado').textContent = 'Procesando foto...';
-
       var reader = new FileReader();
-
-      reader.onerror = function () {
-        fotoProcesando = false;
-        actualizarBotonGuardar();
-        document.getElementById('fotoEstado').textContent = 'No se pudo leer la foto.';
-      };
-
       reader.onload = function (evt) {
         var img = new Image();
-        img.onerror = function () {
-          fotoProcesando = false;
-          actualizarBotonGuardar();
-          document.getElementById('fotoEstado').textContent = 'Formato de imagen no válido.';
-        };
         img.onload = function () {
           var canvas = document.createElement('canvas');
           var escala = Math.min(1, MAX_FOTO_PX / Math.max(img.width, img.height));
@@ -1009,7 +1366,6 @@
         };
         img.src = evt.target.result;
       };
-
       reader.readAsDataURL(file);
     }
 
@@ -1017,20 +1373,12 @@
       if (!base64) { return Promise.resolve(null); }
       return api({ action: 'upload', image: base64 })
         .then(function (data) { return data.url || null; })
-        .catch(function () {
-          alert('No se pudo subir la foto a Drive. El reporte se enviará sin foto.');
-          return null;
-        });
+        .catch(function () { return null; });
     }
 
     function registrarIncidencia(e) {
       e.preventDefault();
-
-      if (fotoProcesando) {
-        alert('Espera un momento: la foto todavía se está procesando.');
-        return;
-      }
-
+      if (fotoProcesando) { alert('Espera a que termine de procesar la foto.'); return; }
       var desc = document.getElementById('formDescripcion').value.trim();
       if (!desc) { return; }
 
@@ -1040,9 +1388,7 @@
 
       var tipos = document.getElementsByName('formTipo');
       var tipoSeleccionado = 'limpieza';
-      for (var i = 0; i < tipos.length; i++) {
-        if (tipos[i].checked) { tipoSeleccionado = tipos[i].value; }
-      }
+      for (var i = 0; i < tipos.length; i++) { if (tipos[i].checked) { tipoSeleccionado = tipos[i].value; } }
 
       var ahora = new Date();
       var areaSeleccionada = document.getElementById('formArea').value;
@@ -1076,20 +1422,63 @@
             pendientes.push(nuevo);
             escribirJSON(CLAVE_PENDIENTES, pendientes);
             pintarEstadoSync('error', 'Sin conexión · 1 reporte sin enviar');
-            alert('No se pudo enviar al servidor. El reporte quedó guardado en este dispositivo y se enviará automáticamente cuando vuelva la conexión.');
           })
           .then(function () {
             document.getElementById('formDescripcion').value = '';
             document.getElementById('formFoto').value = '';
-            document.getElementById('fotoEstado').textContent = '';
             fotoBase64 = null;
             fotoProcesando = false;
             btn.disabled = false;
             btn.textContent = 'REGISTRAR INCIDENCIA';
             cerrarModalForm();
-            render();
+            abrirApartado(tipoSeleccionado, 'pendiente');
           });
       });
+    }
+
+    function guardarReporteDia(e) {
+      e.preventDefault();
+
+      var checks = document.querySelectorAll('.check-area-dia:checked');
+      var areasSel = [];
+      checks.forEach(function (c) { areasSel.push(c.value); });
+
+      if (areasSel.length === 0) {
+        alert('Marca al menos un área limpiada en el turno.');
+        return;
+      }
+
+      var ahora = new Date();
+      var nuevoDia = {
+        id: String(ahora.getTime()),
+        fecha: fechaLocalISO(ahora),
+        hora: ahora.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        turno: document.getElementById('turnoDia').value,
+        areas: areasSel,
+        nota: document.getElementById('notaDia').value.trim(),
+        usuario: sesion.nombre || sesion.usuario
+      };
+
+      var btn = e.target.querySelector('button[type="submit"]');
+      if (btn) { btn.disabled = true; btn.textContent = 'GUARDANDO...'; }
+
+      api({ action: 'diarios.crear', diario: nuevoDia })
+        .then(function () {
+          reportesDiarios.unshift(nuevoDia);
+          escribirJSON(CLAVE_DIARIOS, reportesDiarios);
+        })
+        .catch(function (err) {
+          if (manejarError(err)) { return; }
+          diariosPendientes.push(nuevoDia);
+          escribirJSON(CLAVE_DIARIOS_PEND, diariosPendientes);
+          alert('No se pudo enviar al servidor. Quedó guardado en este dispositivo y se enviará al recuperar la conexión.');
+        })
+        .then(function () {
+          if (btn) { btn.disabled = false; btn.textContent = 'GUARDAR REPORTE DEL DÍA'; }
+          document.querySelectorAll('.check-area-dia').forEach(function (c) { c.checked = false; });
+          document.getElementById('notaDia').value = '';
+          renderReporteDia();
+        });
     }
 
     document.getElementById('formLogin').addEventListener('submit', function (e) {
@@ -1097,12 +1486,29 @@
       entrar(document.getElementById('loginUsuario').value.trim(), document.getElementById('loginPassword').value);
     });
 
+    document.getElementById('irLimpieza').addEventListener('click', function () { abrirApartado('limpieza', 'pendiente'); });
+    document.getElementById('irDefectos').addEventListener('click', function () { abrirApartado('defecto', 'pendiente'); });
+    document.getElementById('btnVolverInicio').addEventListener('click', irAInicio);
+
+    document.querySelectorAll('#subtabsLimpieza .btn-subtab').forEach(function (b) {
+      b.addEventListener('click', function () { abrirApartado('limpieza', b.dataset.sub); });
+    });
+    document.querySelectorAll('#subtabsDefectos .btn-subtab').forEach(function (b) {
+      b.addEventListener('click', function () { abrirApartado('defecto', b.dataset.sub); });
+    });
+
+    document.getElementById('filtroAreaRes').addEventListener('change', render);
+    document.getElementById('filtroFechaRes').addEventListener('change', render);
+    document.getElementById('filtroFechaDia').addEventListener('change', renderReporteDia);
+    document.getElementById('formReporteDia').addEventListener('submit', guardarReporteDia);
+
     document.getElementById('btnSalir').addEventListener('click', salir);
     document.getElementById('btnAdmin').addEventListener('click', abrirAdmin);
     document.getElementById('btnCerrarAdmin').addEventListener('click', cerrarAdmin);
     document.getElementById('btnCrearUsuario').addEventListener('click', crearUsuario);
 
-    document.getElementById('btnAbrirModal').addEventListener('click', abrirModalForm);
+    document.getElementById('btnAbrirModalInicio').addEventListener('click', abrirModalForm);
+    document.getElementById('btnAbrirModalApartado').addEventListener('click', abrirModalForm);
     document.getElementById('btnCerrarModal').addEventListener('click', cerrarModalForm);
     document.getElementById('btnSync').addEventListener('click', function () { sincronizar(false); });
     document.getElementById('formularioIncidencia').addEventListener('submit', registrarIncidencia);
@@ -1112,55 +1518,32 @@
 
     document.getElementById('formFoto').addEventListener('change', function (e) {
       var file = e.target.files && e.target.files[0];
-      if (!file) {
-        fotoBase64 = null;
-        document.getElementById('fotoEstado').textContent = '';
-        return;
-      }
+      if (!file) { fotoBase64 = null; document.getElementById('fotoEstado').textContent = ''; return; }
       procesarFoto(file);
     });
 
-    document.querySelectorAll('.btn-filter').forEach(function (b) {
-      b.addEventListener('click', function () { filtrar(b.dataset.filtro, b); });
-    });
-
     document.getElementById('modalFoto').addEventListener('click', cerrarFoto);
-
-    document.getElementById('modalForm').addEventListener('click', function (e) {
-      if (e.target === this) { cerrarModalForm(); }
-    });
-
-    document.getElementById('modalResolver').addEventListener('click', function (e) {
-      if (e.target === this) { cerrarResolver(); }
-    });
-
-    document.getElementById('modalAdmin').addEventListener('click', function (e) {
-      if (e.target === this) { cerrarAdmin(); }
-    });
+    document.getElementById('modalForm').addEventListener('click', function (e) { if (e.target === this) cerrarModalForm(); });
+    document.getElementById('modalResolver').addEventListener('click', function (e) { if (e.target === this) cerrarResolver(); });
+    document.getElementById('modalAdmin').addEventListener('click', function (e) { if (e.target === this) cerrarAdmin(); });
 
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') {
-        cerrarModalForm();
-        cerrarResolver();
-        cerrarAdmin();
-        cerrarFoto();
-      }
+      if (e.key === 'Escape') { cerrarModalForm(); cerrarResolver(); cerrarAdmin(); cerrarFoto(); }
     });
 
-    document.addEventListener('visibilitychange', function () {
-      if (!document.hidden && sesion.token) { sincronizar(true); }
-    });
-
-    window.addEventListener('online', function () {
-      if (sesion.token) { sincronizar(true); }
-    });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden && sesion.token) sincronizar(true); });
+    window.addEventListener('online', function () { if (sesion.token) sincronizar(true); });
 
     (function init() {
+      poblarAreas();
       reportes = leerJSON(CLAVE_CACHE, []);
       if (!Array.isArray(reportes)) { reportes = []; }
-
       pendientes = leerJSON(CLAVE_PENDIENTES, []);
       if (!Array.isArray(pendientes)) { pendientes = []; }
+      reportesDiarios = leerJSON(CLAVE_DIARIOS, []);
+      if (!Array.isArray(reportesDiarios)) { reportesDiarios = []; }
+      diariosPendientes = leerJSON(CLAVE_DIARIOS_PEND, []);
+      if (!Array.isArray(diariosPendientes)) { diariosPendientes = []; }
 
       var guardada = leerJSON(CLAVE_SESION, null);
       if (guardada && guardada.token) {
