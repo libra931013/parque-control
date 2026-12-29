@@ -462,11 +462,17 @@
 
     var AREAS = [
       'Piscina de Bolas',
+      'Piscina de Cubos',
       'Toboganes & Túneles',
       'Camas Elásticas',
       'Zona VR / Simuladores',
       'Zona Baby (0-3 años)',
+      'Zona Legos',
+      'Volcán',
       'Cafetería & Mesas',
+      'Recepción',
+      'Taquillas',
+      'Ingreso',
       'Aseos / Baños'
     ];
 
@@ -817,14 +823,40 @@
       render();
     }
 
-    function compartirWhatsApp(item) {
+        function compartirWhatsApp(item) {
+      var fotos = Array.isArray(item.fotos) && item.fotos.length > 0
+        ? item.fotos
+        : (item.foto ? [item.foto] : []);
+
       var texto = '🚨 *URGENTE - Limón Loco*\n' +
         'Área: ' + item.area + '\n' +
         'Tipo: ' + (item.tipo === 'defecto' ? 'Defecto' : 'Suciedad') + '\n' +
         'Detalle: ' + item.descripcion + '\n' +
         'Reportado por: ' + item.usuario;
-      window.open('https://wa.me/?text=' + encodeURIComponent(texto), '_blank');
+
+      function abrirTexto() {
+        var t = texto + (fotos.length ? '\n\nFotos:\n' + fotos.join('\n') : '');
+        window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank');
+      }
+
+      if (!navigator.share || fotos.length === 0) { abrirTexto(); return; }
+
+      Promise.all(fotos.map(function (url, i) {
+        return fetch(url)
+          .then(function (r) { return r.blob(); })
+          .then(function (blob) {
+            return new File([blob], 'foto' + (i + 1) + '.jpg', { type: blob.type || 'image/jpeg' });
+          });
+      }))
+        .then(function (files) {
+          if (navigator.canShare && navigator.canShare({ files: files })) {
+            return navigator.share({ files: files, text: texto });
+          }
+          throw new Error('no se pueden compartir archivos');
+        })
+        .catch(function () { abrirTexto(); });
     }
+
 
     function eliminarReporte(id) {
       if (!confirm('¿Eliminar este reporte? Esta acción no se puede deshacer.')) { return; }
@@ -1704,3 +1736,4 @@
   </script>
 </body>
 </html>
+
