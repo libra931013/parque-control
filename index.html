@@ -1,3 +1,5 @@
+index.html
+100 %
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -146,6 +148,24 @@
     .btn-mini.danger { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
     .btn-mini.ok { background: rgba(16, 185, 129, 0.2); color: #34d399; }
     .seccion-titulo { font-size: 11px; font-weight: 900; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px; }
+
+    /* Parpadeo de urgentes */
+    @keyframes latidoUrgente {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); border-color: rgba(239, 68, 68, 0.6); }
+      50% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); border-color: rgba(239, 68, 68, 1); }
+    }
+    @keyframes parpadeo { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+    .report-card.urgent { animation: latidoUrgente 1.2s infinite; }
+    .badge-urgent { animation: parpadeo 1s infinite; }
+    .metric-card.red.pulsando { animation: parpadeo 1s infinite; }
+
+    /* Galería de fotos */
+    .report-gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    .report-gallery img { width: 100%; height: 110px; object-fit: cover; border-radius: 10px; border: 1px solid #334155; cursor: pointer; background: #0f172a; }
+    .fotos-preview { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .foto-thumb { position: relative; border-radius: 10px; overflow: hidden; border: 1px solid #334155; }
+    .foto-thumb img { width: 100%; height: 70px; object-fit: cover; display: block; }
+    .foto-thumb button { position: absolute; top: 2px; right: 2px; width: 20px; height: 20px; border-radius: 50%; background: rgba(2, 6, 23, 0.85); color: #f87171; border: none; font-weight: 900; font-size: 11px; cursor: pointer; }
 
     .oculto { display: none !important; }
   </style>
@@ -301,6 +321,13 @@
               <textarea id="notaDia" rows="2" class="form-control" placeholder="Ej. Desinfección completa de piscina de bolas..."></textarea>
             </div>
 
+            <div class="form-group">
+              <label class="form-label" for="diaFoto">Fotos (opcional)</label>
+              <input type="file" id="diaFoto" accept="image/*" capture="environment" multiple class="form-control" style="font-size: 11px;">
+              <span id="diaFotoEstado" class="hint"></span>
+              <div id="diaFotosPreview" class="fotos-preview"></div>
+            </div>
+
             <button type="submit" class="btn-main">GUARDAR REPORTE DEL DÍA</button>
           </form>
 
@@ -358,9 +385,10 @@
         </div>
 
         <div class="form-group">
-          <label class="form-label" for="formFoto">Tomar Foto con Cámara</label>
-          <input type="file" id="formFoto" accept="image/*" capture="environment" class="form-control" style="font-size: 11px;">
+          <label class="form-label" for="formFoto">Fotos (puedes elegir varias)</label>
+          <input type="file" id="formFoto" accept="image/*" capture="environment" multiple class="form-control" style="font-size: 11px;">
           <span id="fotoEstado" class="hint"></span>
+          <div id="fotosPreview" class="fotos-preview"></div>
         </div>
 
         <button type="submit" id="btnGuardar" class="btn-main" style="margin-top: 6px;">REGISTRAR INCIDENCIA</button>
@@ -464,8 +492,10 @@
     var apartadoActual = 'limpieza';
     var subApartadoActual = 'pendiente';
 
-    var fotoBase64 = null;
+    var fotosBase64 = [];
     var fotoProcesando = false;
+    var diaFotosBase64 = [];
+    var diaFotoProcesando = false;
     var sincronizando = false;
     var idResolviendo = null;
 
@@ -865,14 +895,27 @@
       header.appendChild(badgeTipo);
       card.appendChild(header);
 
-      if (item.foto) {
+      var listaFotos = Array.isArray(item.fotos) && item.fotos.length > 0 ? item.fotos : (item.foto ? [item.foto] : []);
+      if (listaFotos.length === 1) {
         var img = document.createElement('img');
-        img.src = item.foto;
+        img.src = listaFotos[0];
         img.className = 'report-img';
         img.alt = 'Foto de la incidencia';
         img.loading = 'lazy';
-        img.addEventListener('click', function () { abrirFoto(item.foto); });
+        img.addEventListener('click', function () { abrirFoto(listaFotos[0]); });
         card.appendChild(img);
+      } else if (listaFotos.length > 1) {
+        var gal = document.createElement('div');
+        gal.className = 'report-gallery';
+        listaFotos.forEach(function (src) {
+          var imgG = document.createElement('img');
+          imgG.src = src;
+          imgG.alt = 'Foto de la incidencia';
+          imgG.loading = 'lazy';
+          imgG.addEventListener('click', function () { abrirFoto(src); });
+          gal.appendChild(imgG);
+        });
+        card.appendChild(gal);
       }
 
       if (estaResuelto) {
@@ -1037,6 +1080,29 @@
           card.appendChild(nota);
         }
 
+        var dFotos = Array.isArray(d.fotos) && d.fotos.length > 0 ? d.fotos : (d.foto ? [d.foto] : []);
+        if (dFotos.length === 1) {
+          var dImg = document.createElement('img');
+          dImg.src = dFotos[0];
+          dImg.className = 'report-img';
+          dImg.alt = 'Foto del reporte del día';
+          dImg.loading = 'lazy';
+          dImg.addEventListener('click', function () { abrirFoto(dFotos[0]); });
+          card.appendChild(dImg);
+        } else if (dFotos.length > 1) {
+          var dGal = document.createElement('div');
+          dGal.className = 'report-gallery';
+          dFotos.forEach(function (src) {
+            var dImgG = document.createElement('img');
+            dImgG.src = src;
+            dImgG.alt = 'Foto del reporte del día';
+            dImgG.loading = 'lazy';
+            dImgG.addEventListener('click', function () { abrirFoto(src); });
+            dGal.appendChild(dImgG);
+          });
+          card.appendChild(dGal);
+        }
+
         var foot = document.createElement('div');
         foot.className = 'report-footer';
         var autor = document.createElement('span');
@@ -1067,7 +1133,10 @@
 
       document.getElementById('cntTotal').textContent = todos.filter(esDeHoy).length;
       document.getElementById('cntPendientes').textContent = todos.filter(function (r) { return r.estado === 'pendiente'; }).length;
-      document.getElementById('cntUrgentes').textContent = todos.filter(function (r) { return r.prioridad === 'urgente' && r.estado === 'pendiente'; }).length;
+      var totalUrgentes = todos.filter(function (r) { return r.prioridad === 'urgente' && r.estado === 'pendiente'; }).length;
+      document.getElementById('cntUrgentes').textContent = totalUrgentes;
+      var cardUrg = document.querySelector('.metric-card.red');
+      if (cardUrg) { cardUrg.classList.toggle('pulsando', totalUrgentes > 0); }
 
       document.getElementById('badgeHomeLimpieza').textContent = limPend + ' pendientes';
       document.getElementById('badgeHomeDefecto').textContent = defPend + ' pendientes';
@@ -1320,10 +1389,11 @@
     }
 
     function abrirModalForm() {
-      fotoBase64 = null;
+      fotosBase64 = [];
       fotoProcesando = false;
       document.getElementById('formFoto').value = '';
       document.getElementById('fotoEstado').textContent = '';
+      pintarPreviewFotos('fotosPreview', fotosBase64);
       var radios = document.getElementsByName('formTipo');
       for (var i = 0; i < radios.length; i++) {
         radios[i].checked = (radios[i].value === apartadoActual);
@@ -1339,34 +1409,69 @@
     function actualizarBotonGuardar() {
       var btn = document.getElementById('btnGuardar');
       btn.disabled = fotoProcesando;
-      btn.textContent = fotoProcesando ? 'PROCESANDO FOTO...' : 'REGISTRAR INCIDENCIA';
+      btn.textContent = fotoProcesando ? 'PROCESANDO FOTOS...' : 'REGISTRAR INCIDENCIA';
     }
 
-    function procesarFoto(file) {
-      fotoBase64 = null;
-      fotoProcesando = true;
-      actualizarBotonGuardar();
-      document.getElementById('fotoEstado').textContent = 'Procesando foto...';
-      var reader = new FileReader();
-      reader.onload = function (evt) {
-        var img = new Image();
-        img.onload = function () {
-          var canvas = document.createElement('canvas');
-          var escala = Math.min(1, MAX_FOTO_PX / Math.max(img.width, img.height));
-          canvas.width = Math.round(img.width * escala);
-          canvas.height = Math.round(img.height * escala);
-          var ctx = canvas.getContext('2d');
-          ctx.fillStyle = '#ffffff';
-          ctx.fillRect(0, 0, canvas.width, canvas.height);
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          fotoBase64 = canvas.toDataURL('image/jpeg', CALIDAD_JPEG);
-          fotoProcesando = false;
-          actualizarBotonGuardar();
-          document.getElementById('fotoEstado').textContent = 'Foto lista ✓';
+    function pintarPreviewFotos(idContenedor, arreglo) {
+      var cont = document.getElementById(idContenedor);
+      if (!cont) { return; }
+      cont.innerHTML = '';
+      arreglo.forEach(function (b64, idx) {
+        var wrap = document.createElement('div');
+        wrap.className = 'foto-thumb';
+        var img = document.createElement('img');
+        img.src = b64;
+        img.alt = 'Vista previa';
+        var btnX = document.createElement('button');
+        btnX.type = 'button';
+        btnX.textContent = '×';
+        btnX.addEventListener('click', function () {
+          arreglo.splice(idx, 1);
+          pintarPreviewFotos(idContenedor, arreglo);
+          var estadoId = idContenedor === 'fotosPreview' ? 'fotoEstado' : 'diaFotoEstado';
+          document.getElementById(estadoId).textContent = arreglo.length > 0 ? arreglo.length + ' foto(s) lista(s) ✓' : '';
+        });
+        wrap.appendChild(img);
+        wrap.appendChild(btnX);
+        cont.appendChild(wrap);
+      });
+    }
+
+    function comprimirImagen(file) {
+      return new Promise(function (resolve) {
+        var reader = new FileReader();
+        reader.onload = function (evt) {
+          var img = new Image();
+          img.onload = function () {
+            var canvas = document.createElement('canvas');
+            var escala = Math.min(1, MAX_FOTO_PX / Math.max(img.width, img.height));
+            canvas.width = Math.round(img.width * escala);
+            canvas.height = Math.round(img.height * escala);
+            var ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', CALIDAD_JPEG));
+          };
+          img.onerror = function () { resolve(null); };
+          img.src = evt.target.result;
         };
-        img.src = evt.target.result;
-      };
-      reader.readAsDataURL(file);
+        reader.onerror = function () { resolve(null); };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function procesarFotosMultiples(fileList, arreglo, estadoId, previewId, onStart, onDone) {
+      var files = Array.prototype.slice.call(fileList || []);
+      if (files.length === 0) { return; }
+      onStart(true);
+      document.getElementById(estadoId).textContent = 'Procesando ' + files.length + ' foto(s)...';
+      Promise.all(files.map(comprimirImagen)).then(function (resultados) {
+        resultados.forEach(function (b64) { if (b64) { arreglo.push(b64); } });
+        pintarPreviewFotos(previewId, arreglo);
+        document.getElementById(estadoId).textContent = arreglo.length > 0 ? arreglo.length + ' foto(s) lista(s) ✓' : '';
+        onDone(false);
+      });
     }
 
     function subirFoto(base64) {
@@ -1376,15 +1481,22 @@
         .catch(function () { return null; });
     }
 
+    function subirFotos(listaBase64) {
+      if (!Array.isArray(listaBase64) || listaBase64.length === 0) { return Promise.resolve([]); }
+      return Promise.all(listaBase64.map(subirFoto)).then(function (urls) {
+        return urls.filter(function (u) { return Boolean(u); });
+      });
+    }
+
     function registrarIncidencia(e) {
       e.preventDefault();
-      if (fotoProcesando) { alert('Espera a que termine de procesar la foto.'); return; }
+      if (fotoProcesando) { alert('Espera a que terminen de procesar las fotos.'); return; }
       var desc = document.getElementById('formDescripcion').value.trim();
       if (!desc) { return; }
 
       var btn = document.getElementById('btnGuardar');
       btn.disabled = true;
-      btn.textContent = fotoBase64 ? 'SUBIENDO FOTO A DRIVE...' : 'GUARDANDO...';
+      btn.textContent = fotosBase64.length > 0 ? 'SUBIENDO FOTOS A DRIVE...' : 'GUARDANDO...';
 
       var tipos = document.getElementsByName('formTipo');
       var tipoSeleccionado = 'limpieza';
@@ -1394,7 +1506,7 @@
       var areaSeleccionada = document.getElementById('formArea').value;
       var prioridadSeleccionada = document.getElementById('formPrioridad').value;
 
-      subirFoto(fotoBase64).then(function (urlFoto) {
+      subirFotos(fotosBase64).then(function (urlsFotos) {
         var nuevo = {
           id: String(ahora.getTime()) + '-' + Math.random().toString(36).slice(2, 7),
           fechaISO: ahora.toISOString(),
@@ -1405,7 +1517,8 @@
           usuario: sesion.nombre || sesion.usuario,
           descripcion: desc,
           estado: 'pendiente',
-          foto: urlFoto,
+          foto: urlsFotos[0] || null,
+          fotos: urlsFotos,
           resueltoPor: '',
           fechaResolucion: null,
           comentarioResolucion: ''
@@ -1426,8 +1539,10 @@
           .then(function () {
             document.getElementById('formDescripcion').value = '';
             document.getElementById('formFoto').value = '';
-            fotoBase64 = null;
+            document.getElementById('fotoEstado').textContent = '';
+            fotosBase64 = [];
             fotoProcesando = false;
+            pintarPreviewFotos('fotosPreview', fotosBase64);
             btn.disabled = false;
             btn.textContent = 'REGISTRAR INCIDENCIA';
             cerrarModalForm();
@@ -1438,6 +1553,7 @@
 
     function guardarReporteDia(e) {
       e.preventDefault();
+      if (diaFotoProcesando) { alert('Espera a que terminen de procesar las fotos.'); return; }
 
       var checks = document.querySelectorAll('.check-area-dia:checked');
       var areasSel = [];
@@ -1448,37 +1564,49 @@
         return;
       }
 
-      var ahora = new Date();
-      var nuevoDia = {
-        id: String(ahora.getTime()),
-        fecha: fechaLocalISO(ahora),
-        hora: ahora.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        turno: document.getElementById('turnoDia').value,
-        areas: areasSel,
-        nota: document.getElementById('notaDia').value.trim(),
-        usuario: sesion.nombre || sesion.usuario
-      };
-
       var btn = e.target.querySelector('button[type="submit"]');
-      if (btn) { btn.disabled = true; btn.textContent = 'GUARDANDO...'; }
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = diaFotosBase64.length > 0 ? 'SUBIENDO FOTOS...' : 'GUARDANDO...';
+      }
 
-      api({ action: 'diarios.crear', diario: nuevoDia })
-        .then(function () {
-          reportesDiarios.unshift(nuevoDia);
-          escribirJSON(CLAVE_DIARIOS, reportesDiarios);
-        })
-        .catch(function (err) {
-          if (manejarError(err)) { return; }
-          diariosPendientes.push(nuevoDia);
-          escribirJSON(CLAVE_DIARIOS_PEND, diariosPendientes);
-          alert('No se pudo enviar al servidor. Quedó guardado en este dispositivo y se enviará al recuperar la conexión.');
-        })
-        .then(function () {
-          if (btn) { btn.disabled = false; btn.textContent = 'GUARDAR REPORTE DEL DÍA'; }
-          document.querySelectorAll('.check-area-dia').forEach(function (c) { c.checked = false; });
-          document.getElementById('notaDia').value = '';
-          renderReporteDia();
-        });
+      subirFotos(diaFotosBase64).then(function (urlsFotos) {
+        var ahora = new Date();
+        var nuevoDia = {
+          id: String(ahora.getTime()),
+          fecha: fechaLocalISO(ahora),
+          hora: ahora.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          turno: document.getElementById('turnoDia').value,
+          areas: areasSel,
+          nota: document.getElementById('notaDia').value.trim(),
+          foto: urlsFotos[0] || null,
+          fotos: urlsFotos,
+          usuario: sesion.nombre || sesion.usuario
+        };
+
+        return api({ action: 'diarios.crear', diario: nuevoDia })
+          .then(function () {
+            reportesDiarios.unshift(nuevoDia);
+            escribirJSON(CLAVE_DIARIOS, reportesDiarios);
+          })
+          .catch(function (err) {
+            if (manejarError(err)) { return; }
+            diariosPendientes.push(nuevoDia);
+            escribirJSON(CLAVE_DIARIOS_PEND, diariosPendientes);
+            alert('No se pudo enviar al servidor. Quedó guardado en este dispositivo y se enviará al recuperar la conexión.');
+          })
+          .then(function () {
+            if (btn) { btn.disabled = false; btn.textContent = 'GUARDAR REPORTE DEL DÍA'; }
+            document.querySelectorAll('.check-area-dia').forEach(function (c) { c.checked = false; });
+            document.getElementById('notaDia').value = '';
+            document.getElementById('diaFoto').value = '';
+            document.getElementById('diaFotoEstado').textContent = '';
+            diaFotosBase64 = [];
+            diaFotoProcesando = false;
+            pintarPreviewFotos('diaFotosPreview', diaFotosBase64);
+            renderReporteDia();
+          });
+      });
     }
 
     document.getElementById('formLogin').addEventListener('submit', function (e) {
@@ -1517,9 +1645,29 @@
     document.getElementById('btnConfirmarResolver').addEventListener('click', confirmarResolucion);
 
     document.getElementById('formFoto').addEventListener('change', function (e) {
-      var file = e.target.files && e.target.files[0];
-      if (!file) { fotoBase64 = null; document.getElementById('fotoEstado').textContent = ''; return; }
-      procesarFoto(file);
+      if (!e.target.files || e.target.files.length === 0) { return; }
+      procesarFotosMultiples(
+        e.target.files,
+        fotosBase64,
+        'fotoEstado',
+        'fotosPreview',
+        function () { fotoProcesando = true; actualizarBotonGuardar(); },
+        function () { fotoProcesando = false; actualizarBotonGuardar(); }
+      );
+      e.target.value = '';
+    });
+
+    document.getElementById('diaFoto').addEventListener('change', function (e) {
+      if (!e.target.files || e.target.files.length === 0) { return; }
+      procesarFotosMultiples(
+        e.target.files,
+        diaFotosBase64,
+        'diaFotoEstado',
+        'diaFotosPreview',
+        function () { diaFotoProcesando = true; },
+        function () { diaFotoProcesando = false; }
+      );
+      e.target.value = '';
     });
 
     document.getElementById('modalFoto').addEventListener('click', cerrarFoto);
