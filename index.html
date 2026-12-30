@@ -841,22 +841,25 @@
 
       if (!navigator.share || fotos.length === 0) { abrirTexto(); return; }
 
-      Promise.all(fotos.map(function (url, i) {
-        return fetch(url)
-          .then(function (r) { return r.blob(); })
-          .then(function (blob) {
-            return new File([blob], 'foto' + (i + 1) + '.jpg', { type: blob.type || 'image/jpeg' });
+      var tareas = fotos.map(function (url, i) {
+        return api({ action: 'foto.base64', url: url })
+          .then(function (data) {
+            var bin = atob(data.base64);
+            var bytes = new Uint8Array(bin.length);
+            for (var j = 0; j < bin.length; j++) { bytes[j] = bin.charCodeAt(j); }
+            return new File([bytes], 'foto' + (i + 1) + '.jpg', { type: data.tipo || 'image/jpeg' });
           });
-      }))
+      });
+
+      Promise.all(tareas)
         .then(function (files) {
           if (navigator.canShare && navigator.canShare({ files: files })) {
             return navigator.share({ files: files, text: texto });
           }
-          throw new Error('no se pueden compartir archivos');
+          throw new Error('el navegador no permite compartir archivos');
         })
         .catch(function () { abrirTexto(); });
     }
-
 
     function eliminarReporte(id) {
       if (!confirm('¿Eliminar este reporte? Esta acción no se puede deshacer.')) { return; }
